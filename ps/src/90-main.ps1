@@ -124,7 +124,7 @@ function Invoke-SelfTest {
     if ($ad) {
         $was = ($ad.V4 -join ',') + '|' + $ad.Automatic
         $cf = $script:D.dns | Where-Object { $_.id -eq 'cloudflare' }
-        Set-AdapterDns $ad $cf
+        try { Set-AdapterDns $ad $cf } catch { Check 'DNS applied' $false $_.Exception.Message }
         $now = @(Get-ActiveAdapters) | Where-Object { $_.Index -eq $ad.Index }
         Check 'DNS Cloudflare detected after applying' ((Get-DnsMatch $now.V4).id -eq 'cloudflare')
         $script:DnsError = ''

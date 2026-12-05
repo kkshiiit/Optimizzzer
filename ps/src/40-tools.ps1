@@ -179,13 +179,23 @@ function Get-DnsMatch($servers) {
     foreach ($p in $script:D.dns) { if (@($p.v4 | Where-Object { $servers -notcontains $_ }).Count -eq 0) { return $p } }
     $null
 }
+# The DNS client can briefly not see an adapter (seen on Hyper-V right after a change): retry a few times.
+function Invoke-DnsSet([int]$index, [string[]]$servers) {
+    for ($i = 1; ; $i++) {
+        try {
+            if ($servers -and $servers.Count) { Set-DnsClientServerAddress -InterfaceIndex $index -ServerAddresses $servers -ErrorAction Stop }
+            else { Set-DnsClientServerAddress -InterfaceIndex $index -ResetServerAddresses -ErrorAction Stop }
+            return
+        } catch { if ($i -ge 5) { throw }; Start-Sleep -Milliseconds (400 * $i) }
+    }
+}
 function Set-AdapterDns($a, $provider) {
     $backupPath = Get-DataPath 'ps-dns-backup.json'
     if (-not (Test-Path -LiteralPath $backupPath)) {
         $b = @(Get-ActiveAdapters | ForEach-Object { @{ index = $_.Index; guid = [string]$_.Guid; automatic = $_.Automatic; v4 = @($_.V4); v6 = @($_.V6) } })
         Write-JsonFile 'ps-dns-backup.json' @{ adapters = $b }
     }
-    Set-DnsClientServerAddress -InterfaceIndex $a.Index -ServerAddresses (@($provider.v4) + @($provider.v6)) -ErrorAction Stop
+    Invoke-DnsSet $a.Index ([string[]](@($provider.v4) + @($provider.v6) | Where-Object { $_ }))
     Clear-DnsClientCache -ErrorAction SilentlyContinue
 }
 # Back to the DNS each adapter had before the first change. The backup is kept if anything fails.
@@ -198,8 +208,8 @@ function Restore-Dns {
         if (-not $ad) { continue }
         $want = @(@($a.v4) + @($a.v6) | Where-Object { $_ })
         try {
-            if ($a.automatic -or $want.Count -eq 0) { Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ResetServerAddresses -ErrorAction Stop }
-            else { Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ServerAddresses $want -ErrorAction Stop }
+            if ($a.automatic) { $want = @() }
+            Invoke-DnsSet $ad.ifIndex ([string[]]$want)
         } catch {
             # Some adapters report an error even when the change went through: trust the state read back.
             $now = @(Get-ActiveAdapters) | Where-Object { [string]$_.Guid -eq $a.guid } | Select-Object -First 1
