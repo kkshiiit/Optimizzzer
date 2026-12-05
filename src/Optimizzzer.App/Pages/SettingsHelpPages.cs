@@ -210,9 +210,24 @@ namespace Optimizzzer.App.Pages
                 Ui.Text(Loc.S("No promete cifras de FPS: la ganancia depende del juego y del equipo, y se mide tras aplicar. No aplica ajustes placebo, no desactiva Windows Defender ni Windows Update y no instala nada.",
                     "It does not promise FPS numbers: the gain depends on the game and the PC, and is measured after applying. It does not apply placebo tweaks, does not disable Windows Defender or Windows Update, and installs nothing.")));
 
+            const string oneLiner = "irm https://kkshiiit.github.io/Optimizzzer/run | iex";
+            var copy = Ui.Secondary(Loc.S("Copiar la línea", "Copy the line"), () =>
+            {
+                try { Clipboard.SetText(oneLiner); W.Toast(ToastKind.Success, Loc.S("Copiada. Pégala en PowerShell (administrador).", "Copied. Paste it into PowerShell (administrator).")); }
+                catch (Exception) { W.Toast(ToastKind.Error, Loc.S("No se pudo copiar. Escríbela a mano.", "Could not copy. Type it by hand.")); }
+            }, Icons.Download);
+            copy.HorizontalAlignment = HorizontalAlignment.Left;
+            var line = new TextBox { Text = oneLiner, IsReadOnly = true, FontFamily = new FontFamily("Consolas"), Margin = new Thickness(0, 0, 0, 8) };
+            AutomationProperties.SetName(line, Loc.S("Línea para PowerShell", "Line for PowerShell"));
+            var ps = Section(Icons.Download, Loc.S("Sin descargar nada: PowerShell", "Without downloading anything: PowerShell"),
+                Ui.Text(Loc.S("Si el equipo va muy lento para abrir el navegador, abre PowerShell como administrador (clic derecho en Inicio > Terminal (administrador)) y pega esta línea. Tiene las mismas opciones en un menú de texto, más ligero.",
+                    "If the PC is too slow to open a browser, open PowerShell as administrator (right-click Start > Terminal (Admin)) and paste this line. Same options in a lighter text menu.")),
+                line, copy,
+                Ui.Text(Loc.S("Lo que cambies desde PowerShell se deshace desde PowerShell, y lo del programa, desde el programa.", "What you change from PowerShell is undone from PowerShell, and what you change in the app, from the app.")));
+
             var tour = Ui.Secondary(Loc.S("Ver el recorrido de bienvenida", "Show the welcome tour"), W.ShowTour, Icons.Play);
             tour.HorizontalAlignment = HorizontalAlignment.Left;
-            return Frame(null, Ui.Stack(0, how, glossary, keys, honest, tour));
+            return Frame(null, Ui.Stack(0, how, ps, glossary, keys, honest, tour));
         }
     }
 }

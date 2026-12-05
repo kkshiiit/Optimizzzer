@@ -57,9 +57,33 @@ No aplica ajustes placebo ni peligrosos. La lista y los motivos están en [docs/
 
 Quitar Copilot, Xbox, Edge o la Store, desactivar Defender y pausar Windows Update durante años **no** están en los niveles ni en Personalizar. Viven en una zona aparte, **Bajo tu responsabilidad**, que pide aceptar un aviso antes de mostrarse. Cada acción se puede guardar como script `.ps1` (también en [`scripts/`](scripts)). Lee [docs/RESPONSABILIDAD.md](docs/RESPONSABILIDAD.md): los autores no se hacen cargo de ningún daño.
 
+## Usar sin descargar nada (PowerShell)
+
+Si el equipo va tan lento que abrir el navegador ya es un problema, no hace falta descargar el exe. Abre PowerShell como administrador (clic derecho en Inicio > **Terminal (administrador)**) y pega:
+
+```powershell
+irm https://kkshiiit.github.io/Optimizzzer/run | iex
+```
+
+Aparece un menú de texto con las mismas secciones que el programa: Niveles, Personalizar, Mediciones, Limpieza, Programas y apps, Reparación, Inicio, Servicios, Tareas, Red y DNS, Modo juego, Historial y deshacer, Bajo tu responsabilidad, Datos y rastros e Idioma. Se elige con números, `0` vuelve atrás y cada tarea larga muestra una animación de carga y un mensaje al terminar.
+
+Qué hace esa línea:
+- `irm` (Invoke-RestMethod) descarga un script corto de GitHub Pages (`site/run`) e `iex` (Invoke-Expression) lo ejecuta.
+- Ese script baja `optimizzzer.ps1` de la release publicada y comprueba su SHA-256, el mismo que figura en las notas de la release. Si no coincide, no ejecuta nada.
+- Si PowerShell no está como administrador, abre una ventana nueva que sí lo está.
+- Corre en memoria. Solo guarda el historial para deshacer y las mediciones en `C:\ProgramData\Optimizzzer\ps-*.json`.
+
+El script se genera a partir del mismo catálogo que el exe (`tools/Optimizzzer.PsGen` lee `Optimizzzer.Core` y une los módulos de `ps/src`), así que los ajustes, niveles y textos son los mismos. Cada uno deshace lo suyo: lo cambiado desde PowerShell se deshace desde PowerShell, y lo del exe, desde el exe.
+
+¿Prefieres revisarlo antes? Descarga `optimizzzer.ps1` de la release, léelo y ejecútalo con `powershell -ExecutionPolicy Bypass -File optimizzzer.ps1`.
+
+## ¿Es portable?
+
+Sí. `Optimizzzer.exe` es un solo archivo que no se instala: lo puedes llevar en un USB y abrirlo en cualquier Windows 10 (1903 o posterior) u 11. Lo único que deja en el equipo es la carpeta `C:\ProgramData\Optimizzzer` (se borra desde Ajustes > Datos y rastros) y, solo si la programas, la tarea "Medir después de reiniciar".
+
 ## Descargar
 
-Descarga `Optimizzzer.exe` desde la sección **Releases** del repositorio (versión actual: v1.3.0). Las notas de cada versión incluyen el hash SHA-256 del ejecutable para comprobar que no se ha modificado.
+Descarga `Optimizzzer.exe` desde la sección **Releases** del repositorio (versión actual: v1.4.0). Las notas de cada versión incluyen el hash SHA-256 del ejecutable para comprobar que no se ha modificado.
 
 Windows SmartScreen avisará al abrirlo porque el exe no está firmado. Pulsa "Más información" y luego "Ejecutar de todas formas".
 

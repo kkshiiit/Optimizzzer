@@ -1,3 +1,11 @@
+**Novedades en 1.4**
+- Optimizzzer para PowerShell: pega `irm https://kkshiiit.github.io/Optimizzzer/run | iex` en PowerShell como administrador y tienes las mismas opciones sin descargar el exe ni abrir el navegador. Pensado para equipos que van muy lentos.
+- Menú de texto con las 15 secciones del programa, números para elegir, `0` para volver, confirmación S/N, animación de carga en las tareas largas y mensajes claros al terminar o si algo falla.
+- Antes de ejecutar nada, el arranque comprueba el SHA-256 del script de la release. Si PowerShell no es administrador, abre una ventana que sí lo es.
+- Los ajustes, niveles y textos salen del mismo catálogo que el exe: un generador los exporta, y el CI prueba el script en Windows PowerShell 5.1 y en PowerShell 7 (aplicar Rápido, deshacer y comparar el estado, modo juego, DNS, mediciones y listas).
+- Cada cambio guarda su valor anterior y se deshace desde "Historial y deshacer", por cambio o por sesión.
+- La Ayuda del exe incluye la línea para copiarla.
+
 **Novedades en 1.3**
 - Menú nuevo: botón ≡ a la izquierda del título, que se desliza al contraer; iconos que nunca se cortan; Buscar, Ajustes y Ayuda arriba a la derecha, solo con icono. Icono propio del programa y texto un poco más grande, con tamaño 100, 115 o 130 % en Ajustes.
 - Inicio muestra tu equipo: procesador, gráficas, RAM (velocidad, módulos y aviso de canal simple), discos, pantalla (aviso si va a menos Hz de los que admite), placa y Windows.

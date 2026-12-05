@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Optimizzzer.Core\Optimizzzer.Core.csproj" />
+    <ProjectReference Include="..\..\tools\Optimizzzer.PsGen\Optimizzzer.PsGen.csproj" />
   </ItemGroup>
 </Project>
