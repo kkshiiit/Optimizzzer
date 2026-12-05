@@ -168,7 +168,9 @@ function Set-StartupEnabled($i, [bool]$enabled) {
 
 #region DNS
 function Get-ActiveAdapters {
-    @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | ForEach-Object {
+    # Only adapters with an IP stack: some VMs show a "physical" accelerated adapter the DNS client does not know.
+    $known = @(Get-DnsClient -ErrorAction SilentlyContinue | ForEach-Object { [int]$_.InterfaceIndex })
+    @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and $known -contains [int]$_.ifIndex } | ForEach-Object {
         $v4 = @((Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).ServerAddresses)
         $v6 = @((Get-DnsClientServerAddress -InterfaceIndex $_.ifIndex -AddressFamily IPv6 -ErrorAction SilentlyContinue).ServerAddresses)
         $ns = Get-RegValue 'HKLM' ("SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\" + $_.InterfaceGuid) 'NameServer'
