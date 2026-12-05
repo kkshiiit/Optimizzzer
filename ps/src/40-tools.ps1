@@ -196,10 +196,16 @@ function Restore-Dns {
     foreach ($a in @($b.adapters)) {
         $ad = Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { [string]$_.InterfaceGuid -eq $a.guid } | Select-Object -First 1
         if (-not $ad) { continue }
+        $want = @(@($a.v4) + @($a.v6) | Where-Object { $_ })
         try {
-            if ($a.automatic) { Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ResetServerAddresses -ErrorAction Stop }
-            else { Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ServerAddresses (@($a.v4) + @($a.v6)) -ErrorAction Stop }
-        } catch { $ok = $false }
+            if ($a.automatic -or $want.Count -eq 0) { Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ResetServerAddresses -ErrorAction Stop }
+            else { Set-DnsClientServerAddress -InterfaceIndex $ad.ifIndex -ServerAddresses $want -ErrorAction Stop }
+        } catch {
+            # Some adapters report an error even when the change went through: trust the state read back.
+            $now = @(Get-ActiveAdapters) | Where-Object { [string]$_.Guid -eq $a.guid } | Select-Object -First 1
+            $same = $now -and ($now.Automatic -eq [bool]$a.automatic) -and (($now.V4 -join ',') -eq (@($a.v4) -join ','))
+            if (-not $same) { $ok = $false; $script:DnsError = "$($ad.Name): $($_.Exception.Message)" }
+        }
     }
     Clear-DnsClientCache -ErrorAction SilentlyContinue
     if ($ok) { Remove-Item -LiteralPath (Get-DataPath 'ps-dns-backup.json') -Force }

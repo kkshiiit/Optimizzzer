@@ -127,7 +127,8 @@ function Invoke-SelfTest {
         Set-AdapterDns $ad $cf
         $now = @(Get-ActiveAdapters) | Where-Object { $_.Index -eq $ad.Index }
         Check 'DNS Cloudflare detected after applying' ((Get-DnsMatch $now.V4).id -eq 'cloudflare')
-        Check 'DNS restored' (Restore-Dns)
+        $script:DnsError = ''
+        Check 'DNS restored' (Restore-Dns) $script:DnsError
         $back = @(Get-ActiveAdapters) | Where-Object { $_.Index -eq $ad.Index }
         Check 'DNS equals the original' ((($back.V4 -join ',') + '|' + $back.Automatic) -eq $was) "$was -> $(($back.V4 -join ',') + '|' + $back.Automatic)"
     } else { Write-Warn 'no connected adapter: DNS skipped' }
