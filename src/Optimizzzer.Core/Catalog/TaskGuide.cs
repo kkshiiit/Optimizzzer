@@ -52,20 +52,25 @@ namespace Optimizzzer.Core.Catalog
         private static Regex R(string p) => new Regex(p, RegexOptions.IgnoreCase);
         private static TaskNote N(string es, string en, string offEs, string offEn) => new TaskNote { What = new Text(es, en), IfOff = new Text(offEs, offEn) };
 
+        /// <summary>Name-based estimates for tasks the list above does not know.</summary>
+        private static readonly (Regex Match, TaskNote Note)[] Estimates =
+        {
+            (R("update|updater|upgrade"), Est("Parece un actualizador.", "Looks like an updater.", "Ese programa dejaría de buscar actualizaciones solo.", "That program would stop checking for updates by itself.")),
+            (R("telemetry|ceip|usage|report|census"), Est("Parece telemetría (envío de datos de uso).", "Looks like telemetry (usage data).", "Se enviarían menos datos; normalmente no afecta al programa.", "Less data would be sent; usually it does not affect the program.")),
+            (R("crash|error|dump"), Est("Parece un informe de fallos.", "Looks like crash reporting.", "No se enviarían informes de errores.", "Crash reports would not be sent.")),
+            (R("maintenance|cleanup|backup"), Est("Parece mantenimiento o copia de seguridad.", "Looks like maintenance or backup.", "Revisa antes: podría dejar de hacer copias o limpieza.", "Check first: it could stop backups or cleanup.")),
+        };
+
+        /// <summary>Every rule in order, for the PowerShell edition: full-path patterns first, then name-only estimates.</summary>
+        public static IEnumerable<(string Pattern, bool NameOnly, TaskNote Note)> Rules() =>
+            Known.Select(k => (k.Match.ToString(), false, k.Note)).Concat(Estimates.Select(k => (k.Match.ToString(), true, k.Note)));
+
         public static TaskNote For(string path)
         {
             if (string.IsNullOrEmpty(path)) return null;
             foreach (var (m, n) in Known) if (m.IsMatch(path)) return n;
-            // Name-based estimates for everything else.
             var name = path.Split('\\').Last();
-            if (Regex.IsMatch(name, "update|updater|upgrade", RegexOptions.IgnoreCase))
-                return Est("Parece un actualizador.", "Looks like an updater.", "Ese programa dejaría de buscar actualizaciones solo.", "That program would stop checking for updates by itself.");
-            if (Regex.IsMatch(name, "telemetry|ceip|usage|report|census", RegexOptions.IgnoreCase))
-                return Est("Parece telemetría (envío de datos de uso).", "Looks like telemetry (usage data).", "Se enviarían menos datos; normalmente no afecta al programa.", "Less data would be sent; usually it does not affect the program.");
-            if (Regex.IsMatch(name, "crash|error|dump", RegexOptions.IgnoreCase))
-                return Est("Parece un informe de fallos.", "Looks like crash reporting.", "No se enviarían informes de errores.", "Crash reports would not be sent.");
-            if (Regex.IsMatch(name, "maintenance|cleanup|backup", RegexOptions.IgnoreCase))
-                return Est("Parece mantenimiento o copia de seguridad.", "Looks like maintenance or backup.", "Revisa antes: podría dejar de hacer copias o limpieza.", "Check first: it could stop backups or cleanup.");
+            foreach (var (m, n) in Estimates) if (m.IsMatch(name)) return n;
             return null;
         }
 

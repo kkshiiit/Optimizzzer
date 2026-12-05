@@ -98,3 +98,29 @@ namespace Optimizzzer.Core
         public override string ToString() => Id;
     }
 }
+
+namespace Optimizzzer.Core
+{
+    /// <summary>Category names shared by the app and the PowerShell edition.</summary>
+    public static class CategoryText
+    {
+        public static Text Of(Category c)
+        {
+            switch (c)
+            {
+                case Category.Privacy: return new Text("Privacidad y telemetría", "Privacy and telemetry");
+                case Category.WindowsAI: return new Text("IA y widgets", "AI and widgets");
+                case Category.Performance: return new Text("Rendimiento", "Performance");
+                case Category.Gaming: return new Text("Juegos", "Gaming");
+                case Category.Input: return new Text("Teclado y ratón", "Keyboard and mouse");
+                case Category.Visual: return new Text("Efectos visuales", "Visual effects");
+                case Category.Power: return new Text("Energía", "Power");
+                case Category.Interface: return new Text("Interfaz y Explorador", "Interface and Explorer");
+                case Category.Update: return new Text("Windows Update", "Windows Update");
+                case Category.Network: return new Text("Red", "Network");
+                case Category.Services: return new Text("Servicios", "Services");
+                default: return new Text("Apps preinstaladas", "Preinstalled apps");
+            }
+        }
+    }
+}

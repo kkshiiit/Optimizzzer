@@ -61,6 +61,44 @@ jobs:
           if (-not $done) { Stop-Process -Id $p.Id -Force; throw 'Dry run did not finish' }
           if ($p.ExitCode -ne 0) { throw "Dry run failed with exit code $($p.ExitCode)" }
 
+      - name: PowerShell edition self-test (Windows PowerShell 5.1 and PowerShell 7)
+        timeout-minutes: 20
+        shell: pwsh
+        run: |
+          $shells = @("$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe", (Get-Process -Id $PID).Path)
+          foreach ($sh in $shells) {
+            Write-Host "=== $sh ==="
+            & $sh -NoProfile -ExecutionPolicy Bypass -File ps/optimizzzer.ps1 -SelfTest -Lang es
+            if ($LASTEXITCODE -ne 0) { throw "PowerShell edition self-test failed in $sh" }
+          }
+
+      - name: One-line start (real hash runs, wrong hash refuses)
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $ps1 = (Resolve-Path ps/optimizzzer.ps1).Path
+          $hash = (Get-FileHash $ps1 -Algorithm SHA256).Hash
+          $run = (Get-Content site/run/index.html -Raw).Replace('__URL__', ([uri]$ps1).AbsoluteUri).Replace('__TAG__', 'test')
+          Set-Content good.ps1 $run.Replace('__SHA256__', $hash)
+          Set-Content bad.ps1 $run.Replace('__SHA256__', ('0' * 64))
+          $env:OPTIMIZZZER_SELFTEST = 'load'
+          $ws = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          $good = & $ws -NoProfile -Command 'iex (Get-Content good.ps1 -Raw)' 2>&1 | Out-String
+          $bad = & $ws -NoProfile -Command 'iex (Get-Content bad.ps1 -Raw)' 2>&1 | Out-String
+          Write-Host $good; Write-Host $bad
+          if ($good -notmatch 'loaded \d+ tweaks') { throw 'The bootstrap did not run the verified script' }
+          if ($bad -notmatch 'SHA-256' -or $bad -match 'loaded') { throw 'The bootstrap ran a script whose hash did not match' }
+
+      - name: PSScriptAnalyzer (errors fail the build)
+        if: matrix.os == 'windows-latest'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
+          $r = @(Invoke-ScriptAnalyzer -Path ps/optimizzzer.ps1 -Severity Error, ParseError)
+          $r | Format-Table RuleName, Line, Message -AutoSize | Out-String -Width 300
+          if ($r.Count) { throw 'PSScriptAnalyzer found errors in ps/optimizzzer.ps1' }
+
       - name: Apply and undo on a real Windows (disposable runner)
         timeout-minutes: 10
         shell: pwsh
@@ -141,8 +179,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           Copy-Item src/Optimizzzer.App/bin/Release/net48/Optimizzzer.exe Optimizzzer.exe
+          Copy-Item ps/optimizzzer.ps1 optimizzzer.ps1
           $hash = (Get-FileHash Optimizzzer.exe -Algorithm SHA256).Hash
-          $notes = (Get-Content docs/RELEASE_NOTES.md -Raw) + "`n`nSHA-256 de Optimizzzer.exe: ``$hash``"
+          $psHash = (Get-FileHash optimizzzer.ps1 -Algorithm SHA256).Hash
+          $notes = (Get-Content docs/RELEASE_NOTES.md -Raw) + "`n`nSHA-256 de Optimizzzer.exe: ``$hash```nSHA-256 de optimizzzer.ps1: ``$psHash``"
           Set-Content notes.md $notes
           $tag = if ("${{ inputs.release_tag }}") { "${{ inputs.release_tag }}" } else { "${{ github.ref_name }}" }
-          gh release create $tag Optimizzzer.exe --target "${{ github.sha }}" --title "Optimizzzer $tag" --notes-file notes.md
+          gh release create $tag Optimizzzer.exe optimizzzer.ps1 --target "${{ github.sha }}" --title "Optimizzzer $tag" --notes-file notes.md
+
+  # The one-line start (irm https://kkshiiit.github.io/Optimizzzer/run | iex) is served by GitHub Pages and pinned
+  # to the release above: its SHA-256 is written into the page here. Needs Settings > Pages > Source: GitHub Actions.
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fill in the release and its SHA-256
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${{ inputs.release_tag || github.ref_name }}"
+          gh release download "$tag" --pattern optimizzzer.ps1 --dir dl --repo "${{ github.repository }}"
+          sha=$(sha256sum dl/optimizzzer.ps1 | cut -d' ' -f1 | tr 'a-f' 'A-F')
+          url="https://github.com/${{ github.repository }}/releases/download/$tag/optimizzzer.ps1"
+          mkdir _site && cp -r site/. _site/
+          for f in _site/index.html _site/run/index.html; do sed -i "s|__TAG__|$tag|g; s|__SHA256__|$sha|g; s|__URL__|$url|g" "$f"; done
+          touch _site/.nojekyll
+          grep -q "$sha" _site/run/index.html
+          echo "optimizzzer.ps1 $tag $sha"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

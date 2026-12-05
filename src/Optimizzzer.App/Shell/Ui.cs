@@ -129,24 +129,7 @@ namespace Optimizzzer.App.Shell
 
     public static class Names
     {
-        public static string Of(Category c)
-        {
-            switch (c)
-            {
-                case Category.Privacy: return Loc.S("Privacidad y telemetría", "Privacy and telemetry");
-                case Category.WindowsAI: return Loc.S("IA y widgets", "AI and widgets");
-                case Category.Performance: return Loc.S("Rendimiento", "Performance");
-                case Category.Gaming: return Loc.S("Juegos", "Gaming");
-                case Category.Input: return Loc.S("Teclado y ratón", "Keyboard and mouse");
-                case Category.Visual: return Loc.S("Efectos visuales", "Visual effects");
-                case Category.Power: return Loc.S("Energía", "Power");
-                case Category.Interface: return Loc.S("Interfaz y Explorador", "Interface and Explorer");
-                case Category.Update: return Loc.S("Windows Update", "Windows Update");
-                case Category.Network: return Loc.S("Red", "Network");
-                case Category.Services: return Loc.S("Servicios", "Services");
-                default: return Loc.S("Apps preinstaladas", "Preinstalled apps");
-            }
-        }
+        public static string Of(Category c) => CategoryText.Of(c)[Loc.Lang];
 
         public static string Of(Risk r) => Optimizzzer.Core.Tools.HtmlReport.RiskLabel(r, Loc.Lang);
 

@@ -1,0 +1,41 @@
+# Optimizzzer: arranque de una linea / one-line start
+#   irm https://kkshiiit.github.io/Optimizzzer/run | iex
+# ES: Descarga optimizzzer.ps1 de la release __TAG__, comprueba su SHA-256 y solo entonces lo ejecuta en memoria.
+# EN: Downloads optimizzzer.ps1 from release __TAG__, checks its SHA-256 and only then runs it in memory.
+# Codigo / Source: https://github.com/kkshiiit/Optimizzzer (ps/ y site/)
+& {
+    $ErrorActionPreference = 'Stop'
+    $url = '__URL__'
+    $sha = '__SHA256__'
+    $es = (Get-Culture).TwoLetterISOLanguageName -eq 'es'
+    function Say([string]$e, [string]$n, [string]$c = 'Cyan') { Write-Host $(if ($es) { $e } else { $n }) -ForegroundColor $c }
+
+    if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or [Environment]::OSVersion.Version.Major -lt 10) {
+        Say 'Optimizzzer es para Windows 10 y 11.' 'Optimizzzer is for Windows 10 and 11.' 'Red'; return
+    }
+    if ($sha.Length -ne 64) { Say 'Este enlace todavia no tiene una version publicada.' 'This link has no published version yet.' 'Red'; return }
+
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        Say 'Hacen falta permisos de administrador: se abre una ventana nueva de PowerShell. Acepta el aviso de Windows.' 'Administrator rights are needed: a new PowerShell window opens. Accept the Windows prompt.' 'Yellow'
+        $exe = (Get-Process -Id $PID).Path
+        try { Start-Process -FilePath $exe -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -Command "irm https://kkshiiit.github.io/Optimizzzer/run | iex"' }
+        catch { Say 'No se abrio. Abre PowerShell con clic derecho > Ejecutar como administrador y pega la linea otra vez.' 'It did not open. Open PowerShell with right-click > Run as administrator and paste the line again.' 'Red' }
+        return
+    }
+
+    # Windows PowerShell 5.1 does not use TLS 1.2 by default on every Windows 10.
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    Say 'Descargando Optimizzzer...' 'Downloading Optimizzzer...'
+    try { $bytes = (New-Object Net.WebClient).DownloadData($url) }
+    catch { Say ('No se pudo descargar: ' + $_.Exception.Message) ('Could not download: ' + $_.Exception.Message) 'Red'; return }
+
+    $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bytes)).Replace('-', '')
+    if ($hash -ne $sha) {
+        Say 'La descarga no coincide con la version publicada (SHA-256). No se ejecuto nada.' 'The download does not match the published version (SHA-256). Nothing was run.' 'Red'
+        return
+    }
+    $text = [Text.Encoding]::UTF8.GetString($bytes)
+    if ($text.Length -gt 0 -and $text[0] -eq [char]0xFEFF) { $text = $text.Substring(1) }
+    & ([scriptblock]::Create($text))
+}

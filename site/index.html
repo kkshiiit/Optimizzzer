@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimizzzer</title>
+<meta name="description" content="Optimizador de Windows 10 y 11 que se usa desde PowerShell con una línea, sin descargar ni instalar nada.">
+<style>
+  :root {
+    --bg: #16181c; --surface: #1f2227; --text: #e8e9eb; --muted: #a3a8b0; --line: #2e3238; --accent: #6cb4ff; --ok: #63c98b;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #f6f7f9; --surface: #ffffff; --text: #17191c; --muted: #555b64; --line: #dde0e4; --accent: #0a5cc2; --ok: #1d7a43; color-scheme: light; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: 32px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 40px 0 8px; }
+  p, li { color: var(--text); }
+  .muted { color: var(--muted); }
+  .cmd { display: flex; gap: 8px; align-items: stretch; margin: 16px 0 8px; }
+  code.line { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; font: 15px/1.5 Consolas, "Cascadia Mono", monospace; }
+  button { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  a { color: var(--accent); }
+  ol, ul { padding-left: 22px; }
+  .hash { font: 13px/1.5 Consolas, monospace; word-break: break-all; color: var(--muted); }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Optimizzzer</h1>
+  <p class="muted">Optimizador para Windows 10 y 11. Las mismas opciones que el programa, dentro de PowerShell, sin descargar ni instalar nada.</p>
+
+  <h2>Cómo usarlo</h2>
+  <ol>
+    <li>Clic derecho en Inicio y elige <strong>Terminal (administrador)</strong> o <strong>Windows PowerShell (administrador)</strong>.</li>
+    <li>Pega esta línea y pulsa Enter:</li>
+  </ol>
+  <div class="cmd">
+    <code class="line" id="line">irm https://kkshiiit.github.io/Optimizzzer/run | iex</code>
+    <button type="button" id="copy" aria-describedby="line">Copiar</button>
+  </div>
+  <p class="muted" id="status" role="status"></p>
+  <p>Se abre un menú numerado: Niveles, Personalizar, Mediciones, Limpieza, Programas y apps, Reparación, Inicio, Servicios, Tareas, Red y DNS, Modo juego, Historial y deshacer. Con 0 vuelves atrás.</p>
+
+  <h2>Qué hace esa línea</h2>
+  <ul>
+    <li><code>irm</code> descarga un script corto desde esta página; <code>iex</code> lo ejecuta.</li>
+    <li>Ese script baja <code>optimizzzer.ps1</code> de la release <strong>__TAG__</strong> en GitHub y comprueba su SHA-256. Si no coincide, no ejecuta nada.</li>
+    <li>Corre en memoria. Solo guarda el historial para deshacer en <code>C:\ProgramData\Optimizzzer</code>, que se borra desde el menú "Datos y rastros".</li>
+    <li>Antes de cada nivel crea un punto de restauración, y cada cambio se puede deshacer.</li>
+  </ul>
+  <p class="hash">SHA-256 de optimizzzer.ps1: __SHA256__</p>
+
+  <h2>Si prefieres revisarlo antes</h2>
+  <p>Todo el código está en <a href="https://github.com/kkshiiit/Optimizzzer">github.com/kkshiiit/Optimizzzer</a>. Puedes descargar <a href="__URL__">optimizzzer.ps1</a>, leerlo y ejecutarlo con <code>powershell -ExecutionPolicy Bypass -File optimizzzer.ps1</code>. También está la <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest">versión con ventana (.exe)</a>.</p>
+
+  <h2 lang="en">In English</h2>
+  <p lang="en">Open Terminal or Windows PowerShell as administrator, paste <code>irm https://kkshiiit.github.io/Optimizzzer/run | iex</code> and press Enter. The script checks the SHA-256 of the release file before running it, runs in memory, and every change can be undone from "History and undo". The menu follows your Windows language.</p>
+
+  <footer class="muted">Optimizzzer __TAG__. Sin anuncios, sin cuentas, sin telemetría.</footer>
+</main>
+<script>
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = document.getElementById('line').textContent;
+    var status = document.getElementById('status');
+    navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copiado. Pégalo en PowerShell (administrador).'; },
+      function () { status.textContent = 'No se pudo copiar: selecciona la línea y cópiala a mano.'; });
+  });
+</script>
+</body>
+</html>
