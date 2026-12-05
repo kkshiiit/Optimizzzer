@@ -871,7 +871,10 @@ function Invoke-TweakApply($t) {
         $e.error = $_.Exception.Message
         [array]::Reverse($done)
         foreach ($r in $done) { try { Invoke-ActionRevert $t @($t.actions)[$r.index] $r.snap } catch { } }
-        $e.result = 'Failed'; $e.reverted = $true; $e.revertedAt = (Get-Date).ToUniversalTime().ToString('o')
+        # Windows protects some keys even from administrators: reported apart, not as a failure.
+        $x = $_.Exception; $blocked = $false
+        while ($x) { if ($x -is [UnauthorizedAccessException] -or $x -is [Security.SecurityException]) { $blocked = $true }; $x = $x.InnerException }
+        $e.result = if ($blocked) { 'Blocked' } else { 'Failed' }; $e.reverted = $true; $e.revertedAt = (Get-Date).ToUniversalTime().ToString('o')
     }
     $e
 }
@@ -1657,8 +1660,10 @@ function Invoke-ApplyList($tweaks, [string]$title) {
     Clear-SpinLine
     $ok = @($session.entries | Where-Object { $_.result -eq 'Applied' })
     $bad = @($session.entries | Where-Object { $_.result -eq 'Failed' })
+    $locked = @($session.entries | Where-Object { $_.result -eq 'Blocked' })
     Write-Host ''
     if ($ok.Count) { Write-Ok ((L 'Listo: ' 'Done: ') + $ok.Count + (L ' cambios aplicados.' ' changes applied.')) }
+    foreach ($b in $locked) { Write-Warn ((TX $script:TweakById[$b.tweak].title) + (L ': Windows protege este ajuste; no se cambió nada.' ': Windows protects this setting; nothing was changed.')) }
     foreach ($b in $bad) { Write-Fail ((TX $script:TweakById[$b.tweak].title) + ': ' + $b.error + (L ' (se dejó como estaba)' ' (left as it was)')) }
     if ($bad.Count) { Write-Dim (L '  Lo que falló se puede reintentar más tarde desde Personalizar.' '  What failed can be retried later from Customize.') }
     $restart = @($ok | ForEach-Object { $script:TweakById[$_.tweak].restart } | Sort-Object -Unique)
@@ -2326,7 +2331,7 @@ function Show-SessionDetail([string]$sid) {
         Write-Host ''
         for ($i = 0; $i -lt $entries.Count; $i++) {
             $e = $entries[$i]
-            $st = if ($e.result -eq 'Applied' -and $e.reverted) { @((L '[deshecho]  ' '[undone]    '), 'DarkGray') } elseif ($e.result -eq 'Applied') { @((L '[aplicado]  ' '[applied]   '), 'Green') } elseif ($e.result -eq 'Failed') { @((L '[falló]     ' '[failed]    '), 'Red') } else { @((L '[ya estaba] ' '[skipped]   '), 'DarkGray') }
+            $st = if ($e.result -eq 'Applied' -and $e.reverted) { @((L '[deshecho]  ' '[undone]    '), 'DarkGray') } elseif ($e.result -eq 'Applied') { @((L '[aplicado]  ' '[applied]   '), 'Green') } elseif ($e.result -eq 'Failed') { @((L '[falló]     ' '[failed]    '), 'Red') } elseif ($e.result -eq 'Blocked') { @((L '[protegido] ' '[protected] '), 'Yellow') } else { @((L '[ya estaba] ' '[skipped]   '), 'DarkGray') }
             Write-Host ('  {0,3}  ' -f ($i + 1)) -ForegroundColor Cyan -NoNewline
             Write-Host $st[0] -ForegroundColor $st[1] -NoNewline
             Write-Host (Get-EntryTitle $e.tweak)
@@ -2565,6 +2570,7 @@ function Invoke-SelfTest {
     $last = Get-Journal | Sort-Object id | Select-Object -Last 1
     $failed = @($last.entries | Where-Object { $_.result -eq 'Failed' })
     Check "apply Quick: $(@($last.entries | Where-Object { $_.result -eq 'Applied' }).Count) applied" ($failed.Count -eq 0) (($failed | ForEach-Object { "$($_.tweak): $($_.error)" }) -join '; ')
+    foreach ($b in @($last.entries | Where-Object { $_.result -eq 'Blocked' })) { Write-Warn "blocked by Windows (not a failure): $($b.tweak)" }
     $script:TaskCache = $null
     $after = @(& $state $quick)
     Check 'Quick changed something' (($before -join "`n") -ne ($after -join "`n"))

@@ -181,7 +181,10 @@ function Invoke-TweakApply($t) {
         $e.error = $_.Exception.Message
         [array]::Reverse($done)
         foreach ($r in $done) { try { Invoke-ActionRevert $t @($t.actions)[$r.index] $r.snap } catch { } }
-        $e.result = 'Failed'; $e.reverted = $true; $e.revertedAt = (Get-Date).ToUniversalTime().ToString('o')
+        # Windows protects some keys even from administrators: reported apart, not as a failure.
+        $x = $_.Exception; $blocked = $false
+        while ($x) { if ($x -is [UnauthorizedAccessException] -or $x -is [Security.SecurityException]) { $blocked = $true }; $x = $x.InnerException }
+        $e.result = if ($blocked) { 'Blocked' } else { 'Failed' }; $e.reverted = $true; $e.revertedAt = (Get-Date).ToUniversalTime().ToString('o')
     }
     $e
 }

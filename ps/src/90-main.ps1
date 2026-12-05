@@ -84,6 +84,7 @@ function Invoke-SelfTest {
     $last = Get-Journal | Sort-Object id | Select-Object -Last 1
     $failed = @($last.entries | Where-Object { $_.result -eq 'Failed' })
     Check "apply Quick: $(@($last.entries | Where-Object { $_.result -eq 'Applied' }).Count) applied" ($failed.Count -eq 0) (($failed | ForEach-Object { "$($_.tweak): $($_.error)" }) -join '; ')
+    foreach ($b in @($last.entries | Where-Object { $_.result -eq 'Blocked' })) { Write-Warn "blocked by Windows (not a failure): $($b.tweak)" }
     $script:TaskCache = $null
     $after = @(& $state $quick)
     Check 'Quick changed something' (($before -join "`n") -ne ($after -join "`n"))
