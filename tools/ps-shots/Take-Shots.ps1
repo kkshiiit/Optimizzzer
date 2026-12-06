@@ -142,8 +142,8 @@ $tools = @(
     @{ Key = '6'; Wait = 'Reparaci'; Name = '24-reparacion'; Then = @(@{ Keys = '1'; Wait = 'Empezar'; Name = '25-reparacion-detalle' }) },
     @{ Key = '7'; Wait = 'N.mero o comando'; Name = '26-programas-de-inicio'; Sec = 60 },
     @{ Key = '8'; Wait = 'N.mero o comando'; Name = '27-servicios'; Sec = 120; Then = @(
-        @{ Keys = '/wsearch'; Wait = 'Buscando'; Name = $null },
-        @{ Keys = '1'; Wait = $menu; Name = '28-servicio-detalle' }) },
+        @{ Keys = '/Windows Search'; Wait = 'Buscando'; Name = '28a-servicios-busqueda' },
+        @{ Keys = '1'; Wait = 'elegir el tipo de inicio'; Name = '28-servicio-detalle' }) },
     @{ Key = '9'; Wait = 'N.mero o comando'; Name = '29-tareas'; Sec = 120 },
     @{ Key = '10'; Wait = 'Ahora mismo'; Name = '30-red-dns'; Then = @(@{ Keys = 'M'; Wait = 'Pulsa Enter'; Name = '31-red-dns-velocidad'; Sec = 90 }) },
     @{ Key = '11'; Wait = 'Activar el modo juego|de las que cerrar'; Name = '32-modo-juego' },

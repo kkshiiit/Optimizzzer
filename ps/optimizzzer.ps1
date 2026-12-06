@@ -1584,7 +1584,7 @@ function Select-FromList([string]$title, $items, [scriptblock]$render, [scriptbl
         if ($c -eq 'p') { if ($page -gt 0) { $page-- }; continue }
         if ($c.StartsWith('/')) {
             $filter = $c.Substring(1).Trim(); $page = 0
-            $view = if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or ($_ | Out-String) -like "*$filter*" }) } else { $all }
+            $view = if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or "$($_.Name)" -like "*$filter*" }) } else { $all }
             continue
         }
         if ($c -match '^\d+$' -and [int]$c -ge 1 -and [int]$c -le $view.Count) { return $view[[int]$c - 1] }
