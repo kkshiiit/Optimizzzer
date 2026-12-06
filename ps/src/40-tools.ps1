@@ -265,7 +265,8 @@ function Invoke-Measure([int]$seconds) {
     $m = [ordered]@{ at = (Get-Date).ToUniversalTime().ToString('o'); seconds = $seconds }
     foreach ($x in $script:Metrics) {
         $vals = @($samples | ForEach-Object { $_.($x.Id) })
-        $m[$x.Id] = [math]::Round(($vals | Measure-Object -Average).Average, 1)
+        # Processes and threads are counts: no decimals.
+        $m[$x.Id] = [math]::Round(($vals | Measure-Object -Average).Average, $(if ($x.Id -in 'processes', 'threads') { 0 } else { 1 }))
         $m[$x.Id + 'Peak'] = ($vals | Measure-Object -Maximum).Maximum
     }
     $all = @(Read-JsonFile 'ps-measurements.json' | ForEach-Object { $_ })

@@ -1361,7 +1361,8 @@ function Invoke-Measure([int]$seconds) {
     $m = [ordered]@{ at = (Get-Date).ToUniversalTime().ToString('o'); seconds = $seconds }
     foreach ($x in $script:Metrics) {
         $vals = @($samples | ForEach-Object { $_.($x.Id) })
-        $m[$x.Id] = [math]::Round(($vals | Measure-Object -Average).Average, 1)
+        # Processes and threads are counts: no decimals.
+        $m[$x.Id] = [math]::Round(($vals | Measure-Object -Average).Average, $(if ($x.Id -in 'processes', 'threads') { 0 } else { 1 }))
         $m[$x.Id + 'Peak'] = ($vals | Measure-Object -Maximum).Maximum
     }
     $all = @(Read-JsonFile 'ps-measurements.json' | ForEach-Object { $_ })
@@ -1444,13 +1445,31 @@ function Invoke-RiskScript([string]$script) { Invoke-WinPS $script 900 }
 $script:Spin = @('|', '/', '-', '\')
 $script:Interactive = -not $SelfTest
 
-function Write-Line([string]$text = '', [string]$color = '') {
-    if ($color) { Write-Host $text -ForegroundColor $color } else { Write-Host $text }
+# Long text wraps between words at the window width, keeping its indent, instead of breaking words.
+function Split-Wrap([string]$text, [int]$start = 0) {
+    $width = 100
+    # No real window (redirected output) reports 0 or a tiny width: keep 100 then.
+    try { $w = $Host.UI.RawUI.WindowSize.Width; if ($w -ge 40) { $width = $w - 1 } } catch { }
+    if ($text.Length + $start -le $width) { return , @($text) }
+    $indent = ' ' * ($start + ($text.Length - $text.TrimStart().Length))
+    $lines = New-Object System.Collections.Generic.List[string]
+    $cur = $text.Substring(0, $text.Length - $text.TrimStart().Length); $first = $true
+    foreach ($word in ($text.Trim() -split ' ')) {
+        $limit = if ($first) { $width - $start } else { $width }
+        if ($cur.Trim().Length -and ($cur.Length + 1 + $word.Length) -gt $limit) { $lines.Add($cur); $cur = $indent + $word; $first = $false }
+        elseif ($cur.Trim().Length) { $cur += ' ' + $word } else { $cur += $word }
+    }
+    $lines.Add($cur)
+    , $lines.ToArray()
 }
-function Write-Ok([string]$t) { Write-Host '  [OK] ' -ForegroundColor Green -NoNewline; Write-Host $t }
-function Write-Warn([string]$t) { Write-Host '  [!]  ' -ForegroundColor Yellow -NoNewline; Write-Host $t }
-function Write-Fail([string]$t) { Write-Host '  [X]  ' -ForegroundColor Red -NoNewline; Write-Host $t }
-function Write-Dim([string]$t) { Write-Host $t -ForegroundColor DarkGray }
+function Write-Wrapped([string]$text, [string]$color, [int]$start = 0) {
+    foreach ($l in (Split-Wrap $text $start)) { if ($color) { Write-Host $l -ForegroundColor $color } else { Write-Host $l } }
+}
+function Write-Line([string]$text = '', [string]$color = '') { Write-Wrapped $text $color }
+function Write-Ok([string]$t) { Write-Host '  [OK] ' -ForegroundColor Green -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Warn([string]$t) { Write-Host '  [!]  ' -ForegroundColor Yellow -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Fail([string]$t) { Write-Host '  [X]  ' -ForegroundColor Red -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Dim([string]$t) { Write-Wrapped $t 'DarkGray' }
 
 function Get-RiskLabel([string]$r) {
     switch ($r) { 'Safe' { L 'Seguro' 'Safe' } 'Moderate' { L 'Moderado' 'Moderate' } default { L 'Avanzado' 'Advanced' } }
@@ -1503,8 +1522,10 @@ function Confirm-Action([string]$question) {
 
 # Menu items: @{ Key = '1'; Text = '...'; Hint = '...' }. Returns the chosen key; '0' is always "back".
 function Show-Menu([string]$title, $items, [string]$backText = '', [scriptblock]$intro = $null) {
+    $redraw = [bool]$title
     while ($true) {
-        Show-Header $title
+        if ($redraw) { Show-Header $title } else { Write-Host '' }
+        $redraw = [bool]$title
         if ($intro) { & $intro }
         foreach ($i in $items) {
             Write-Host ('  {0,3}  ' -f $i.Key) -ForegroundColor Cyan -NoNewline
@@ -1584,7 +1605,7 @@ function Select-FromList([string]$title, $items, [scriptblock]$render, [scriptbl
         if ($c -eq 'p') { if ($page -gt 0) { $page-- }; continue }
         if ($c.StartsWith('/')) {
             $filter = $c.Substring(1).Trim(); $page = 0
-            $view = if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or "$($_.Name)" -like "*$filter*" }) } else { $all }
+            $view = @(if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or "$($_.Name)" -like "*$filter*" }) } else { $all })
             continue
         }
         if ($c -match '^\d+$' -and [int]$c -ge 1 -and [int]$c -le $view.Count) { return $view[[int]$c - 1] }
@@ -1848,7 +1869,7 @@ function Show-MeasureTable($all) {
             $col = if ($d -lt 0) { 'Green' } elseif ($d -gt 0) { 'Yellow' } else { 'Gray' }
             $txt += $(if ($d -lt 0) { L ' (mejor)' ' (better)' } elseif ($d -gt 0) { L ' (peor)' ' (worse)' } else { '' })
         }
-        Write-Host ('  {0,-28} {1,12} {2,12} ' -f $(if ($script:Lang -eq 'es') { $m.Es } else { $m.En }), $(if ($prev) { $prev.($m.Id) } else { '-' }), $now) -NoNewline
+        Write-Host ('  {0,-28} {1,12} {2,12}  ' -f $(if ($script:Lang -eq 'es') { $m.Es } else { $m.En }), $(if ($prev) { $prev.($m.Id) } else { '-' }), $now) -NoNewline
         Write-Host $txt -ForegroundColor $col
     }
     Write-Dim ('  ' + ([datetime]$last.at).ToLocalTime().ToString('g') + "  |  $($last.seconds) s")
@@ -1968,9 +1989,7 @@ function Show-ProgramDetail($p) {
         $c = Show-Menu '' @(
             @{ Key = '1'; Text = (L 'Desinstalar' 'Uninstall'); Hint = '' },
             @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' },
-            @{ Key = '3'; Text = (L 'Abrir la carpeta' 'Open the folder'); Hint = '' }) -intro {
-            Write-Line ("  " + $p.Name) 'White'
-        }
+            @{ Key = '3'; Text = (L 'Abrir la carpeta' 'Open the folder'); Hint = '' })
         if ($c -eq '0') { return $false }
         if ($c -eq '2') { Show-SearchLink $p.Name; Wait-Key; continue }
         if ($c -eq '3') { if ($p.Folder -and (Test-Path -LiteralPath $p.Folder)) { Start-Process "$env:SystemRoot\explorer.exe" -ArgumentList "`"$($p.Folder)`"" } else { Write-Warn (L 'No hay carpeta registrada.' 'No folder is registered.'); Wait-Key }; continue }
@@ -2022,7 +2041,7 @@ function Show-StoreApps {
         $a = Select-FromList (L 'Apps de la Store' 'Store apps') $apps { param($x) Write-Host $x.Name -NoNewline; Write-Host ("  " + $x.Version) -ForegroundColor DarkGray }
         if (-not $a) { return }
         Show-Header $a.Name
-        $c = Show-Menu '' @(@{ Key = '1'; Text = (L 'Desinstalar' 'Uninstall'); Hint = '' }, @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $a.Name) 'White'; Write-Dim (L '  Se puede volver a instalar desde la Microsoft Store.' '  It can be reinstalled from the Microsoft Store.') }
+        $c = Show-Menu '' @(@{ Key = '1'; Text = (L 'Desinstalar' 'Uninstall'); Hint = '' }, @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Dim (L '  Se puede volver a instalar desde la Microsoft Store.' '  It can be reinstalled from the Microsoft Store.') }
         if ($c -eq '2') { Show-SearchLink $a.Name; Wait-Key }
         if ($c -eq '1' -and (Confirm-Action ((L '¿Desinstalar ' 'Uninstall ') + $a.Name + '?'))) {
             try { Invoke-Spin (L 'Desinstalando' 'Uninstalling') { param($n, $ps) & $ps -NoProfile -NonInteractive -Command "Get-AppxPackage -Name '$n' | Remove-AppxPackage" 2>&1 | Out-String } @($a.Name.Replace("'", "''"), "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe") | Out-Null
@@ -2098,7 +2117,7 @@ function Show-Startup {
         Show-Header $sel.Name
         Write-Dim ("  " + $sel.Command)
         $c = Show-Menu '' @(@{ Key = '1'; Text = $(if ($sel.Enabled) { L 'Desactivar al inicio' 'Turn off at startup' } else { L 'Activar al inicio' 'Turn on at startup' }); Hint = '' },
-            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $sel.Name) 'White' }
+            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' })
         if ($c -eq '1') { try { Set-StartupEnabled $sel (-not $sel.Enabled); Write-Ok $(if ($sel.Enabled) { L 'Activado.' 'Turned on.' } else { L 'Desactivado. Hará efecto en el próximo inicio.' 'Turned off. Takes effect at the next sign-in.' }) } catch { Write-Fail $_.Exception.Message }; Wait-Key }
         if ($c -eq '2') { Show-SearchLink $sel.Name; Wait-Key }
     }
@@ -2162,7 +2181,7 @@ function Show-ServiceDetail($s, $guide, $owners) {
     $c = Show-Menu '' @(
         @{ Key = '1'; Text = (Get-ModeName 'Automatic'); Hint = '' }, @{ Key = '2'; Text = (Get-ModeName 'AutomaticDelayed'); Hint = '' },
         @{ Key = '3'; Text = 'Manual'; Hint = '' }, @{ Key = '4'; Text = (Get-ModeName 'Disabled'); Hint = '' },
-        @{ Key = '5'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $s.DisplayName + ': ' + (L 'elegir el tipo de inicio' 'choose the startup type')) 'White' }
+        @{ Key = '5'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line (L '  Tipo de inicio:' '  Startup type:') 'White' }
     if ($c -eq '0') { return }
     if ($c -eq '5') { Show-SearchLink $s.DisplayName; Wait-Key; return }
     $new = @{ '1' = 'Automatic'; '2' = 'AutomaticDelayed'; '3' = 'Manual'; '4' = 'Disabled' }[$c]
@@ -2207,7 +2226,7 @@ function Show-Tasks {
             Write-Line ("  " + (L 'Si la desactivas: ' 'If you turn it off: ') + (TX $note.ifOff))
         } else { Write-Warn (L 'Sin datos: búscala antes de tocarla.' 'No data: look it up before changing it.') }
         $c = Show-Menu '' @(@{ Key = '1'; Text = $(if ($enabled) { L 'Desactivar' 'Turn off' } else { L 'Activar' 'Turn on' }); Hint = '' },
-            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $sel.TaskName) 'White' }
+            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' })
         if ($c -eq '2') { Show-SearchLink $sel.TaskName; Wait-Key }
         if ($c -eq '1') {
             $e = Invoke-ManualChange ('task:' + $path) ((L 'Tarea ' 'Task ') + $sel.TaskName) { Set-TaskEnabled $path (-not $enabled) }
@@ -2411,7 +2430,7 @@ function Show-RiskItem($r) {
     if ($r.revert) { $items += @{ Key = '2'; Text = (L 'Volver atrás' 'Go back'); Hint = '' } }
     $items += @{ Key = '3'; Text = (L 'Guardar como script .ps1 para revisarlo' 'Save as a .ps1 script to review it'); Hint = '' }
     if ($r.id -eq 'defender') { $items += @{ Key = '4'; Text = (L 'Abrir Seguridad de Windows' 'Open Windows Security'); Hint = '' } }
-    $c = Show-Menu '' $items -intro { Write-Line ("  " + (TX $r.title)) 'White' }
+    $c = Show-Menu '' $items
     switch ($c) {
         '1' { if (Confirm-Action (L '¿Aplicar? Revisa antes qué pierdes.' 'Apply? Check what you lose first.')) { $x = Invoke-Spin (L 'Aplicando' 'Applying') { param($ps, $sc) $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($sc)); $o = & $ps -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $enc 2>&1 | Out-String; @{ Code = $LASTEXITCODE; Out = $o } } @("$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe", $r.apply); if ($x.Code -eq 0) { Write-Ok (L 'Hecho.' 'Done.') } else { Write-Fail $x.Out.Trim() } }; Wait-Key }
         '2' { if (Confirm-Action (L '¿Volver atrás?' 'Go back?')) { $x = Invoke-Spin (L 'Volviendo atrás' 'Going back') { param($ps, $sc) $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($sc)); $o = & $ps -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $enc 2>&1 | Out-String; @{ Code = $LASTEXITCODE; Out = $o } } @("$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe", $r.revert); if ($x.Code -eq 0) { Write-Ok (L 'Hecho.' 'Done.') } else { Write-Fail $x.Out.Trim() } }; Wait-Key }

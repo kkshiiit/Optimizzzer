@@ -93,6 +93,7 @@ try {
 
 Write-Host '== One-line start'
 $w = Open-Window $winps -Prompt
+Wait-For $w 'PS .*>' 30 | Out-Null
 Send $w 'irm http://localhost:8080/run | iex' -NoEnter
 Shot $w '01-una-linea-escrita-copia-local'
 Step $w '' 'Descargando' '02-una-linea-descargando-copia-local' 30
@@ -100,6 +101,7 @@ Step $w $null $menu '03-menu-principal' 90
 Close-Window $w
 
 $w = Open-Window $winps -Prompt
+Wait-For $w 'PS .*>' 30 | Out-Null
 Step $w 'irm http://localhost:8080/run-otro | iex' 'No se ejecut' '04-una-linea-hash-distinto-no-ejecuta' 30
 Close-Window $w
 
@@ -142,8 +144,8 @@ $tools = @(
     @{ Key = '6'; Wait = 'Reparaci'; Name = '24-reparacion'; Then = @(@{ Keys = '1'; Wait = 'Empezar'; Name = '25-reparacion-detalle' }) },
     @{ Key = '7'; Wait = 'N.mero o comando'; Name = '26-programas-de-inicio'; Sec = 60 },
     @{ Key = '8'; Wait = 'N.mero o comando'; Name = '27-servicios'; Sec = 120; Then = @(
-        @{ Keys = '/Windows Search'; Wait = 'Buscando'; Name = '28a-servicios-busqueda' },
-        @{ Keys = '1'; Wait = 'elegir el tipo de inicio'; Name = '28-servicio-detalle' }) },
+        @{ Keys = '/Windows Update'; Wait = 'Buscando'; Name = '28a-servicios-busqueda' },
+        @{ Keys = '1'; Wait = 'Tipo de inicio:'; Name = '28-servicio-detalle' }) },
     @{ Key = '9'; Wait = 'N.mero o comando'; Name = '29-tareas'; Sec = 120 },
     @{ Key = '10'; Wait = 'Ahora mismo'; Name = '30-red-dns'; Then = @(@{ Keys = 'M'; Wait = 'Pulsa Enter'; Name = '31-red-dns-velocidad'; Sec = 90 }) },
     @{ Key = '11'; Wait = 'Activar el modo juego|de las que cerrar'; Name = '32-modo-juego' },

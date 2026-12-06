@@ -4,13 +4,31 @@
 $script:Spin = @('|', '/', '-', '\')
 $script:Interactive = -not $SelfTest
 
-function Write-Line([string]$text = '', [string]$color = '') {
-    if ($color) { Write-Host $text -ForegroundColor $color } else { Write-Host $text }
+# Long text wraps between words at the window width, keeping its indent, instead of breaking words.
+function Split-Wrap([string]$text, [int]$start = 0) {
+    $width = 100
+    # No real window (redirected output) reports 0 or a tiny width: keep 100 then.
+    try { $w = $Host.UI.RawUI.WindowSize.Width; if ($w -ge 40) { $width = $w - 1 } } catch { }
+    if ($text.Length + $start -le $width) { return , @($text) }
+    $indent = ' ' * ($start + ($text.Length - $text.TrimStart().Length))
+    $lines = New-Object System.Collections.Generic.List[string]
+    $cur = $text.Substring(0, $text.Length - $text.TrimStart().Length); $first = $true
+    foreach ($word in ($text.Trim() -split ' ')) {
+        $limit = if ($first) { $width - $start } else { $width }
+        if ($cur.Trim().Length -and ($cur.Length + 1 + $word.Length) -gt $limit) { $lines.Add($cur); $cur = $indent + $word; $first = $false }
+        elseif ($cur.Trim().Length) { $cur += ' ' + $word } else { $cur += $word }
+    }
+    $lines.Add($cur)
+    , $lines.ToArray()
 }
-function Write-Ok([string]$t) { Write-Host '  [OK] ' -ForegroundColor Green -NoNewline; Write-Host $t }
-function Write-Warn([string]$t) { Write-Host '  [!]  ' -ForegroundColor Yellow -NoNewline; Write-Host $t }
-function Write-Fail([string]$t) { Write-Host '  [X]  ' -ForegroundColor Red -NoNewline; Write-Host $t }
-function Write-Dim([string]$t) { Write-Host $t -ForegroundColor DarkGray }
+function Write-Wrapped([string]$text, [string]$color, [int]$start = 0) {
+    foreach ($l in (Split-Wrap $text $start)) { if ($color) { Write-Host $l -ForegroundColor $color } else { Write-Host $l } }
+}
+function Write-Line([string]$text = '', [string]$color = '') { Write-Wrapped $text $color }
+function Write-Ok([string]$t) { Write-Host '  [OK] ' -ForegroundColor Green -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Warn([string]$t) { Write-Host '  [!]  ' -ForegroundColor Yellow -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Fail([string]$t) { Write-Host '  [X]  ' -ForegroundColor Red -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Dim([string]$t) { Write-Wrapped $t 'DarkGray' }
 
 function Get-RiskLabel([string]$r) {
     switch ($r) { 'Safe' { L 'Seguro' 'Safe' } 'Moderate' { L 'Moderado' 'Moderate' } default { L 'Avanzado' 'Advanced' } }
@@ -63,8 +81,10 @@ function Confirm-Action([string]$question) {
 
 # Menu items: @{ Key = '1'; Text = '...'; Hint = '...' }. Returns the chosen key; '0' is always "back".
 function Show-Menu([string]$title, $items, [string]$backText = '', [scriptblock]$intro = $null) {
+    $redraw = [bool]$title
     while ($true) {
-        Show-Header $title
+        if ($redraw) { Show-Header $title } else { Write-Host '' }
+        $redraw = [bool]$title
         if ($intro) { & $intro }
         foreach ($i in $items) {
             Write-Host ('  {0,3}  ' -f $i.Key) -ForegroundColor Cyan -NoNewline
@@ -144,7 +164,7 @@ function Select-FromList([string]$title, $items, [scriptblock]$render, [scriptbl
         if ($c -eq 'p') { if ($page -gt 0) { $page-- }; continue }
         if ($c.StartsWith('/')) {
             $filter = $c.Substring(1).Trim(); $page = 0
-            $view = if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or "$($_.Name)" -like "*$filter*" }) } else { $all }
+            $view = @(if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or "$($_.Name)" -like "*$filter*" }) } else { $all })
             continue
         }
         if ($c -match '^\d+$' -and [int]$c -ge 1 -and [int]$c -le $view.Count) { return $view[[int]$c - 1] }
