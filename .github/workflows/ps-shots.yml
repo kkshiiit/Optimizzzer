@@ -1,0 +1,42 @@
+name: PowerShell screenshots
+
+# Run by hand (or when these files change): opens the PowerShell edition in real console windows on a disposable Windows 11 runner
+# and saves every screen as PNG (artifact "ps-shots").
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tools/ps-shots/**
+      - .github/workflows/ps-shots.yml
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: windows-11-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take the screenshots
+        shell: powershell
+        run: tools/ps-shots/Take-Shots.ps1 -Out ps-shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ps-shots
+          path: ps-shots
+      # Also kept in the repository, next to the app screenshots.
+      - name: Commit the screenshots
+        if: success()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force docs/screenshots/ps | Out-Null
+          Remove-Item docs/screenshots/ps/*.png -ErrorAction SilentlyContinue
+          Copy-Item ps-shots/*.png docs/screenshots/ps/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/ps
+          git diff --cached --quiet
+          if ($LASTEXITCODE) { git commit -m "PowerShell screenshots"; git push origin "HEAD:$env:GITHUB_REF_NAME" }
+          exit 0

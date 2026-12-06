@@ -27,6 +27,11 @@
   a { color: var(--accent); }
   ol, ul { padding-left: 22px; }
   .hash { font: 13px/1.5 Consolas, monospace; word-break: break-all; color: var(--muted); }
+  p code { overflow-wrap: anywhere; }
+  @media (max-width: 560px) {
+    .cmd { flex-direction: column; }
+    code.line { white-space: normal; overflow-wrap: anywhere; }
+  }
   footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
 </style>
 </head>

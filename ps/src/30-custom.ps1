@@ -80,6 +80,18 @@ $script:Custom = @{
         Apply = { $s = Get-PowerSettingSpec 'power.pcieAspm'; Set-PowerSettingValue $s $s.Value }
         Revert = { param($old) if ("$old" -match '^\d+$') { Set-PowerSettingValue (Get-PowerSettingSpec 'power.pcieAspm') ([int]$old) } }
     }
+    'power.screenOffAc' = @{
+        Detect = { $s = Get-PowerSettingSpec 'power.screenOffAc'; $v = Get-PowerSettingValue $s; if ($null -eq $v) { 'NA' } elseif ($v -eq $s.Value) { 'Applied' } else { 'NotApplied' } }
+        Capture = { [string](Get-PowerSettingValue (Get-PowerSettingSpec 'power.screenOffAc')) }
+        Apply = { $s = Get-PowerSettingSpec 'power.screenOffAc'; Set-PowerSettingValue $s $s.Value }
+        Revert = { param($old) if ("$old" -match '^\d+$') { Set-PowerSettingValue (Get-PowerSettingSpec 'power.screenOffAc') ([int]$old) } }
+    }
+    'power.sleepAc' = @{
+        Detect = { $s = Get-PowerSettingSpec 'power.sleepAc'; $v = Get-PowerSettingValue $s; if ($null -eq $v) { 'NA' } elseif ($v -eq $s.Value) { 'Applied' } else { 'NotApplied' } }
+        Capture = { [string](Get-PowerSettingValue (Get-PowerSettingSpec 'power.sleepAc')) }
+        Apply = { $s = Get-PowerSettingSpec 'power.sleepAc'; Set-PowerSettingValue $s $s.Value }
+        Revert = { param($old) if ("$old" -match '^\d+$') { Set-PowerSettingValue (Get-PowerSettingSpec 'power.sleepAc') ([int]$old) } }
+    }
     'security.vmPlatform' = @{
         Detect = {
             if ((Get-RegNames 'HKCU' 'Software\Microsoft\Windows\CurrentVersion\Lxss' -SubKeys).Count -gt 0) { return 'NA' }

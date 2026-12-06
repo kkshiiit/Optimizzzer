@@ -82,7 +82,7 @@ Sí. `Optimizzzer.exe` es un solo archivo que no se instala: lo puedes llevar en
 
 ## Descargar
 
-Descarga `Optimizzzer.exe` desde la sección **Releases** del repositorio (versión actual: v1.4.0). Las notas de cada versión incluyen el hash SHA-256 del ejecutable para comprobar que no se ha modificado.
+Descarga `Optimizzzer.exe` desde la sección **Releases** del repositorio (versión actual: v1.4.1). Las notas de cada versión incluyen el hash SHA-256 del ejecutable para comprobar que no se ha modificado.
 
 Windows SmartScreen avisará al abrirlo porque el exe no está firmado. Pulsa "Más información" y luego "Ejecutar de todas formas".
 

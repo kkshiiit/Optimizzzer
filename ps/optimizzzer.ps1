@@ -21,7 +21,7 @@ param(
 Set-StrictMode -Off
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$script:Version = '1.4.0'
+$script:Version = '1.4.1'
 # CI only: lets the one-line installer be tested end to end ('load' stops right after loading).
 if ($env:OPTIMIZZZER_SELFTEST) { $SelfTest = $true }
 $script:IsCore = $PSVersionTable.PSEdition -eq 'Core'
@@ -106,6 +106,8 @@ $script:DataJson = @'
 {"id":"visual.controlAnimations","cat":"Visual","risk":"Safe","title":["Controles sin animación","Controls without animation"],"summary":["Botones, cuadros desplegables y controles de las ventanas responden sin animarse.","Buttons, drop-down boxes and window controls respond without animating."],"why":["Menos animaciones pequeñas que dibujar en cada clic.","Fewer small animations to draw on every click."],"downside":["",""],"source":"Opciones de rendimiento > Efectos visuales: \"Animar controles y elementos dentro de las ventanas\"","os":3,"minBuild":0,"maxBuild":0,"restart":"None","impact":"Low","reversible":true,"hw":-1,"avoid":-1,"actions":[{"k":"spi","name":"ClientAreaAnimation","get":4162,"set":4163,"ui":false,"value":0,"desc":["Parámetro del sistema ClientAreaAnimation = 0","System parameter ClientAreaAnimation = 0"]},{"k":"spi","name":"ComboBoxAnimation","get":4100,"set":4101,"ui":false,"value":0,"desc":["Parámetro del sistema ComboBoxAnimation = 0","System parameter ComboBoxAnimation = 0"]}]},
 {"id":"visual.taskbarThumbs","cat":"Visual","risk":"Safe","title":["Miniaturas de la barra de tareas al instante","Taskbar thumbnails instantly"],"summary":["Al pasar el ratón por un programa de la barra de tareas, su miniatura aparece sin esperar.","Hovering a program on the taskbar shows its thumbnail without waiting."],"why":["Quita una espera fija de unos 400 ms.","Removes a fixed wait of about 400 ms."],"downside":["",""],"source":"Registro de Explorer: ExtendedUIHoverTime","os":3,"minBuild":0,"maxBuild":0,"restart":"Explorer","impact":"Low","reversible":true,"hw":-1,"avoid":-1,"actions":[{"k":"reg","hive":"HKCU","path":"Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced","name":"ExtendedUIHoverTime","kind":"DWord","value":"100","desc":["HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\ExtendedUIHoverTime = 100 (DWORD)","HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\ExtendedUIHoverTime = 100 (DWORD)"]}]},
 {"id":"power.fastStartup","cat":"Power","risk":"Safe","title":["Desactivar el inicio rápido","Turn off Fast Startup"],"summary":["\"Apagar\" apaga el equipo de verdad en lugar de hibernar el sistema.","\"Shut down\" really shuts down instead of hibernating the system."],"why":["El inicio rápido conserva el estado del sistema entre apagados, lo que arrastra errores de controladores y bloquea discos para el arranque dual.","Fast Startup keeps system state between shutdowns, which carries over driver errors and locks drives for dual boot."],"downside":["El arranque desde apagado tarda unos segundos más.","Booting from shutdown takes a few seconds longer."],"source":"Panel de control > Opciones de energía > Elegir el comportamiento de los botones","os":3,"minBuild":0,"maxBuild":0,"restart":"Reboot","impact":"Medium","reversible":true,"hw":-1,"avoid":-1,"actions":[{"k":"reg","hive":"HKLM","path":"SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power","name":"HiberbootEnabled","kind":"DWord","value":"0","desc":["HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power\\HiberbootEnabled = 0 (DWORD)","HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power\\HiberbootEnabled = 0 (DWORD)"]}]},
+{"id":"power.screenOffAc","cat":"Power","risk":"Safe","title":["No apagar la pantalla mientras está enchufado","Never turn the screen off while plugged in"],"summary":["La pantalla deja de apagarse sola por inactividad cuando el equipo está enchufado. Con batería no cambia nada.","The screen stops turning off on its own after inactivity while plugged in. Nothing changes on battery."],"why":["Útil para ver vídeos, seguir descargas o presentaciones sin que la pantalla se apague. Puedes apagarla con el botón del monitor.","Handy for watching videos, following downloads or presenting without the screen going dark. You can still turn it off with the monitor button."],"downside":["La pantalla queda encendida hasta que la apagues. En pantallas OLED puede marcarse una imagen fija.","The screen stays on until you turn it off. On OLED screens a still image can burn in."],"source":"Microsoft Learn: powercfg /setacvalueindex (3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e)","os":3,"minBuild":0,"maxBuild":0,"restart":"None","impact":"Low","reversible":true,"hw":-1,"avoid":-1,"actions":[{"k":"custom","reversible":true,"desc":["powercfg /setacvalueindex SCHEME_CURRENT 7516b95f-f776-4464-8c53-06167f40cc99 3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e 0","powercfg /setacvalueindex SCHEME_CURRENT 7516b95f-f776-4464-8c53-06167f40cc99 3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e 0"]}]},
+{"id":"power.sleepAc","cat":"Power","risk":"Safe","title":["No suspender mientras está enchufado","Never sleep while plugged in"],"summary":["El equipo deja de suspenderse solo por inactividad cuando está enchufado. Con batería no cambia nada.","The PC stops going to sleep on its own after inactivity while plugged in. Nothing changes on battery."],"why":["Evita que se corten descargas, actualizaciones de juegos o renders largos al dejar el equipo solo.","Stops long downloads, game updates or renders from being cut off when you leave the PC alone."],"downside":["Consume energía mientras está encendido sin uso. Puedes suspenderlo a mano desde Inicio.","It uses power while left on and idle. You can still put it to sleep from Start."],"source":"Microsoft Learn: powercfg /setacvalueindex (29f6c1db-86da-48c5-9fdb-f2b67b1f44da)","os":3,"minBuild":0,"maxBuild":0,"restart":"None","impact":"Low","reversible":true,"hw":-1,"avoid":-1,"actions":[{"k":"custom","reversible":true,"desc":["powercfg /setacvalueindex SCHEME_CURRENT 238c9fa8-0aad-41ed-83f4-97be242c8f20 29f6c1db-86da-48c5-9fdb-f2b67b1f44da 0","powercfg /setacvalueindex SCHEME_CURRENT 238c9fa8-0aad-41ed-83f4-97be242c8f20 29f6c1db-86da-48c5-9fdb-f2b67b1f44da 0"]}]},
 {"id":"power.ultimate","cat":"Power","risk":"Moderate","title":["Plan de energía Máximo rendimiento","Ultimate Performance power plan"],"summary":["Crea y activa el plan de energía oculto de Microsoft para equipos de alto rendimiento (o Alto rendimiento si tu equipo no lo admite).","Creates and activates Microsoft's hidden power plan for high-performance PCs (or High performance if your PC does not support it)."],"why":["Evita que el procesador y los dispositivos entren en estados de ahorro, reduciendo pequeñas latencias.","Keeps the processor and devices out of power-saving states, removing small latencies."],"downside":["Más consumo eléctrico y temperatura en reposo. No recomendado en portátiles.","Higher power use and idle temperature. Not recommended on laptops."],"source":"Microsoft Learn: powercfg, Ultimate Performance scheme","os":3,"minBuild":0,"maxBuild":0,"restart":"None","impact":"Medium","reversible":true,"hw":21845,"avoid":-1,"actions":[{"k":"custom","reversible":true,"desc":["powercfg: duplicar el plan e9a42b02-d5df-448d-aa00-03f14749eb61 como b6a1d7e2-3c4f-4a5b-9e8d-7f6a5b4c3d2e y activarlo","powercfg: duplicate scheme e9a42b02-d5df-448d-aa00-03f14749eb61 as b6a1d7e2-3c4f-4a5b-9e8d-7f6a5b4c3d2e and activate it"]}]},
 {"id":"power.hibernate","cat":"Power","risk":"Moderate","title":["Desactivar la hibernación","Turn off hibernation"],"summary":["Borra el archivo hiberfil.sys y libera tanto espacio como RAM tengas.","Deletes hiberfil.sys and frees as much disk space as you have RAM."],"why":["En un sobremesa que no hibernas, hiberfil.sys ocupa entre 6 y 32 GB sin ningún uso.","On a desktop you never hibernate, hiberfil.sys takes 6 to 32 GB for nothing."],"downside":["Se pierde la hibernación y el inicio rápido. En portátiles no se recomienda.","You lose hibernation and Fast Startup. Not recommended on laptops."],"source":"Microsoft Learn: powercfg /hibernate","os":3,"minBuild":0,"maxBuild":0,"restart":"None","impact":"Medium","reversible":true,"hw":21845,"avoid":-1,"actions":[{"k":"custom","reversible":true,"desc":["powercfg /hibernate off","powercfg /hibernate off"]}]},
 {"id":"power.throttling","cat":"Power","risk":"Moderate","title":["Desactivar la limitación de energía de procesos","Turn off power throttling"],"summary":["Windows deja de ralentizar los programas en segundo plano para ahorrar energía.","Windows stops slowing background programs to save power."],"why":["En sobremesa, la limitación puede ralentizar tareas largas (renderizado, compresión) cuando la ventana no está en primer plano.","On desktops, throttling can slow long tasks (rendering, compression) when their window is not in front."],"downside":["Más consumo en reposo. No recomendado en portátiles.","Higher idle power use. Not recommended on laptops."],"source":"Microsoft Learn: Power throttling","os":3,"minBuild":0,"maxBuild":0,"restart":"Reboot","impact":"Medium","reversible":true,"hw":21845,"avoid":-1,"actions":[{"k":"reg","hive":"HKLM","path":"SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling","name":"PowerThrottlingOff","kind":"DWord","value":"1","desc":["HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\PowerThrottlingOff = 1 (DWORD)","HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling\\PowerThrottlingOff = 1 (DWORD)"]}]},
@@ -1061,6 +1063,18 @@ $script:Custom = @{
         Apply = { $s = Get-PowerSettingSpec 'power.pcieAspm'; Set-PowerSettingValue $s $s.Value }
         Revert = { param($old) if ("$old" -match '^\d+$') { Set-PowerSettingValue (Get-PowerSettingSpec 'power.pcieAspm') ([int]$old) } }
     }
+    'power.screenOffAc' = @{
+        Detect = { $s = Get-PowerSettingSpec 'power.screenOffAc'; $v = Get-PowerSettingValue $s; if ($null -eq $v) { 'NA' } elseif ($v -eq $s.Value) { 'Applied' } else { 'NotApplied' } }
+        Capture = { [string](Get-PowerSettingValue (Get-PowerSettingSpec 'power.screenOffAc')) }
+        Apply = { $s = Get-PowerSettingSpec 'power.screenOffAc'; Set-PowerSettingValue $s $s.Value }
+        Revert = { param($old) if ("$old" -match '^\d+$') { Set-PowerSettingValue (Get-PowerSettingSpec 'power.screenOffAc') ([int]$old) } }
+    }
+    'power.sleepAc' = @{
+        Detect = { $s = Get-PowerSettingSpec 'power.sleepAc'; $v = Get-PowerSettingValue $s; if ($null -eq $v) { 'NA' } elseif ($v -eq $s.Value) { 'Applied' } else { 'NotApplied' } }
+        Capture = { [string](Get-PowerSettingValue (Get-PowerSettingSpec 'power.sleepAc')) }
+        Apply = { $s = Get-PowerSettingSpec 'power.sleepAc'; Set-PowerSettingValue $s $s.Value }
+        Revert = { param($old) if ("$old" -match '^\d+$') { Set-PowerSettingValue (Get-PowerSettingSpec 'power.sleepAc') ([int]$old) } }
+    }
     'security.vmPlatform' = @{
         Detect = {
             if ((Get-RegNames 'HKCU' 'Software\Microsoft\Windows\CurrentVersion\Lxss' -SubKeys).Count -gt 0) { return 'NA' }
@@ -1361,7 +1375,8 @@ function Invoke-Measure([int]$seconds) {
     $m = [ordered]@{ at = (Get-Date).ToUniversalTime().ToString('o'); seconds = $seconds }
     foreach ($x in $script:Metrics) {
         $vals = @($samples | ForEach-Object { $_.($x.Id) })
-        $m[$x.Id] = [math]::Round(($vals | Measure-Object -Average).Average, 1)
+        # Processes and threads are counts: no decimals.
+        $m[$x.Id] = [math]::Round(($vals | Measure-Object -Average).Average, $(if ($x.Id -in 'processes', 'threads') { 0 } else { 1 }))
         $m[$x.Id + 'Peak'] = ($vals | Measure-Object -Maximum).Maximum
     }
     $all = @(Read-JsonFile 'ps-measurements.json' | ForEach-Object { $_ })
@@ -1444,13 +1459,33 @@ function Invoke-RiskScript([string]$script) { Invoke-WinPS $script 900 }
 $script:Spin = @('|', '/', '-', '\')
 $script:Interactive = -not $SelfTest
 
-function Write-Line([string]$text = '', [string]$color = '') {
-    if ($color) { Write-Host $text -ForegroundColor $color } else { Write-Host $text }
+# Long text wraps between words at the window width, keeping its indent, instead of breaking words.
+function Split-Wrap([string]$text, [int]$start = 0) {
+    $width = 100
+    # No real window (redirected output) reports 0 or a tiny width: keep 100 then.
+    try { $w = $Host.UI.RawUI.WindowSize.Width; if ($w -ge 40) { $width = $w - 1 } } catch { }
+    if ($text.Length + $start -le $width) { return , @($text) }
+    $indentLen = $start + ($text.Length - $text.TrimStart().Length)
+    if ($indentLen -gt [int]($width * 0.6)) { $indentLen = 9 }
+    $indent = ' ' * $indentLen
+    $lines = New-Object System.Collections.Generic.List[string]
+    $cur = $text.Substring(0, $text.Length - $text.TrimStart().Length); $first = $true
+    foreach ($word in ($text.Trim() -split ' ')) {
+        $limit = if ($first) { $width - $start } else { $width }
+        if ($cur.Trim().Length -and ($cur.Length + 1 + $word.Length) -gt $limit) { $lines.Add($cur); $cur = $indent + $word; $first = $false }
+        elseif ($cur.Trim().Length) { $cur += ' ' + $word } else { $cur += $word }
+    }
+    $lines.Add($cur)
+    , $lines.ToArray()
 }
-function Write-Ok([string]$t) { Write-Host '  [OK] ' -ForegroundColor Green -NoNewline; Write-Host $t }
-function Write-Warn([string]$t) { Write-Host '  [!]  ' -ForegroundColor Yellow -NoNewline; Write-Host $t }
-function Write-Fail([string]$t) { Write-Host '  [X]  ' -ForegroundColor Red -NoNewline; Write-Host $t }
-function Write-Dim([string]$t) { Write-Host $t -ForegroundColor DarkGray }
+function Write-Wrapped([string]$text, [string]$color, [int]$start = 0) {
+    foreach ($l in (Split-Wrap $text $start)) { if ($color) { Write-Host $l -ForegroundColor $color } else { Write-Host $l } }
+}
+function Write-Line([string]$text = '', [string]$color = '') { Write-Wrapped $text $color }
+function Write-Ok([string]$t) { Write-Host '  [OK] ' -ForegroundColor Green -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Warn([string]$t) { Write-Host '  [!]  ' -ForegroundColor Yellow -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Fail([string]$t) { Write-Host '  [X]  ' -ForegroundColor Red -NoNewline; Write-Wrapped $t '' 7 }
+function Write-Dim([string]$t) { Write-Wrapped $t 'DarkGray' }
 
 function Get-RiskLabel([string]$r) {
     switch ($r) { 'Safe' { L 'Seguro' 'Safe' } 'Moderate' { L 'Moderado' 'Moderate' } default { L 'Avanzado' 'Advanced' } }
@@ -1503,13 +1538,15 @@ function Confirm-Action([string]$question) {
 
 # Menu items: @{ Key = '1'; Text = '...'; Hint = '...' }. Returns the chosen key; '0' is always "back".
 function Show-Menu([string]$title, $items, [string]$backText = '', [scriptblock]$intro = $null) {
+    $redraw = [bool]$title
     while ($true) {
-        Show-Header $title
+        if ($redraw) { Show-Header $title } else { Write-Host '' }
+        $redraw = [bool]$title
         if ($intro) { & $intro }
         foreach ($i in $items) {
             Write-Host ('  {0,3}  ' -f $i.Key) -ForegroundColor Cyan -NoNewline
             Write-Host $i.Text -NoNewline
-            if ($i.Hint) { Write-Host ('   ' + $i.Hint) -ForegroundColor DarkGray } else { Write-Host '' }
+            if ($i.Hint) { Write-Wrapped ('   ' + $i.Hint) 'DarkGray' (7 + $i.Text.Length) } else { Write-Host '' }
         }
         Write-Host ''
         Write-Host '    0  ' -ForegroundColor Cyan -NoNewline
@@ -1584,7 +1621,7 @@ function Select-FromList([string]$title, $items, [scriptblock]$render, [scriptbl
         if ($c -eq 'p') { if ($page -gt 0) { $page-- }; continue }
         if ($c.StartsWith('/')) {
             $filter = $c.Substring(1).Trim(); $page = 0
-            $view = if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or ($_ | Out-String) -like "*$filter*" }) } else { $all }
+            $view = @(if ($filter) { @($all | Where-Object { ((& $render $_ 6>&1) -join ' ') -like "*$filter*" -or "$($_.Name)" -like "*$filter*" }) } else { $all })
             continue
         }
         if ($c -match '^\d+$' -and [int]$c -ge 1 -and [int]$c -le $view.Count) { return $view[[int]$c - 1] }
@@ -1848,7 +1885,7 @@ function Show-MeasureTable($all) {
             $col = if ($d -lt 0) { 'Green' } elseif ($d -gt 0) { 'Yellow' } else { 'Gray' }
             $txt += $(if ($d -lt 0) { L ' (mejor)' ' (better)' } elseif ($d -gt 0) { L ' (peor)' ' (worse)' } else { '' })
         }
-        Write-Host ('  {0,-28} {1,12} {2,12} ' -f $(if ($script:Lang -eq 'es') { $m.Es } else { $m.En }), $(if ($prev) { $prev.($m.Id) } else { '-' }), $now) -NoNewline
+        Write-Host ('  {0,-28} {1,12} {2,12}  ' -f $(if ($script:Lang -eq 'es') { $m.Es } else { $m.En }), $(if ($prev) { $prev.($m.Id) } else { '-' }), $now) -NoNewline
         Write-Host $txt -ForegroundColor $col
     }
     Write-Dim ('  ' + ([datetime]$last.at).ToLocalTime().ToString('g') + "  |  $($last.seconds) s")
@@ -1968,9 +2005,7 @@ function Show-ProgramDetail($p) {
         $c = Show-Menu '' @(
             @{ Key = '1'; Text = (L 'Desinstalar' 'Uninstall'); Hint = '' },
             @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' },
-            @{ Key = '3'; Text = (L 'Abrir la carpeta' 'Open the folder'); Hint = '' }) -intro {
-            Write-Line ("  " + $p.Name) 'White'
-        }
+            @{ Key = '3'; Text = (L 'Abrir la carpeta' 'Open the folder'); Hint = '' })
         if ($c -eq '0') { return $false }
         if ($c -eq '2') { Show-SearchLink $p.Name; Wait-Key; continue }
         if ($c -eq '3') { if ($p.Folder -and (Test-Path -LiteralPath $p.Folder)) { Start-Process "$env:SystemRoot\explorer.exe" -ArgumentList "`"$($p.Folder)`"" } else { Write-Warn (L 'No hay carpeta registrada.' 'No folder is registered.'); Wait-Key }; continue }
@@ -2022,7 +2057,7 @@ function Show-StoreApps {
         $a = Select-FromList (L 'Apps de la Store' 'Store apps') $apps { param($x) Write-Host $x.Name -NoNewline; Write-Host ("  " + $x.Version) -ForegroundColor DarkGray }
         if (-not $a) { return }
         Show-Header $a.Name
-        $c = Show-Menu '' @(@{ Key = '1'; Text = (L 'Desinstalar' 'Uninstall'); Hint = '' }, @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $a.Name) 'White'; Write-Dim (L '  Se puede volver a instalar desde la Microsoft Store.' '  It can be reinstalled from the Microsoft Store.') }
+        $c = Show-Menu '' @(@{ Key = '1'; Text = (L 'Desinstalar' 'Uninstall'); Hint = '' }, @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Dim (L '  Se puede volver a instalar desde la Microsoft Store.' '  It can be reinstalled from the Microsoft Store.') }
         if ($c -eq '2') { Show-SearchLink $a.Name; Wait-Key }
         if ($c -eq '1' -and (Confirm-Action ((L '¿Desinstalar ' 'Uninstall ') + $a.Name + '?'))) {
             try { Invoke-Spin (L 'Desinstalando' 'Uninstalling') { param($n, $ps) & $ps -NoProfile -NonInteractive -Command "Get-AppxPackage -Name '$n' | Remove-AppxPackage" 2>&1 | Out-String } @($a.Name.Replace("'", "''"), "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe") | Out-Null
@@ -2098,7 +2133,7 @@ function Show-Startup {
         Show-Header $sel.Name
         Write-Dim ("  " + $sel.Command)
         $c = Show-Menu '' @(@{ Key = '1'; Text = $(if ($sel.Enabled) { L 'Desactivar al inicio' 'Turn off at startup' } else { L 'Activar al inicio' 'Turn on at startup' }); Hint = '' },
-            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $sel.Name) 'White' }
+            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' })
         if ($c -eq '1') { try { Set-StartupEnabled $sel (-not $sel.Enabled); Write-Ok $(if ($sel.Enabled) { L 'Activado.' 'Turned on.' } else { L 'Desactivado. Hará efecto en el próximo inicio.' 'Turned off. Takes effect at the next sign-in.' }) } catch { Write-Fail $_.Exception.Message }; Wait-Key }
         if ($c -eq '2') { Show-SearchLink $sel.Name; Wait-Key }
     }
@@ -2162,7 +2197,7 @@ function Show-ServiceDetail($s, $guide, $owners) {
     $c = Show-Menu '' @(
         @{ Key = '1'; Text = (Get-ModeName 'Automatic'); Hint = '' }, @{ Key = '2'; Text = (Get-ModeName 'AutomaticDelayed'); Hint = '' },
         @{ Key = '3'; Text = 'Manual'; Hint = '' }, @{ Key = '4'; Text = (Get-ModeName 'Disabled'); Hint = '' },
-        @{ Key = '5'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $s.DisplayName + ': ' + (L 'elegir el tipo de inicio' 'choose the startup type')) 'White' }
+        @{ Key = '5'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line (L '  Tipo de inicio:' '  Startup type:') 'White' }
     if ($c -eq '0') { return }
     if ($c -eq '5') { Show-SearchLink $s.DisplayName; Wait-Key; return }
     $new = @{ '1' = 'Automatic'; '2' = 'AutomaticDelayed'; '3' = 'Manual'; '4' = 'Disabled' }[$c]
@@ -2207,7 +2242,7 @@ function Show-Tasks {
             Write-Line ("  " + (L 'Si la desactivas: ' 'If you turn it off: ') + (TX $note.ifOff))
         } else { Write-Warn (L 'Sin datos: búscala antes de tocarla.' 'No data: look it up before changing it.') }
         $c = Show-Menu '' @(@{ Key = '1'; Text = $(if ($enabled) { L 'Desactivar' 'Turn off' } else { L 'Activar' 'Turn on' }); Hint = '' },
-            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' }) -intro { Write-Line ("  " + $sel.TaskName) 'White' }
+            @{ Key = '2'; Text = (L 'Buscar en internet qué es' 'Search the web for what it is'); Hint = '' })
         if ($c -eq '2') { Show-SearchLink $sel.TaskName; Wait-Key }
         if ($c -eq '1') {
             $e = Invoke-ManualChange ('task:' + $path) ((L 'Tarea ' 'Task ') + $sel.TaskName) { Set-TaskEnabled $path (-not $enabled) }
@@ -2411,7 +2446,7 @@ function Show-RiskItem($r) {
     if ($r.revert) { $items += @{ Key = '2'; Text = (L 'Volver atrás' 'Go back'); Hint = '' } }
     $items += @{ Key = '3'; Text = (L 'Guardar como script .ps1 para revisarlo' 'Save as a .ps1 script to review it'); Hint = '' }
     if ($r.id -eq 'defender') { $items += @{ Key = '4'; Text = (L 'Abrir Seguridad de Windows' 'Open Windows Security'); Hint = '' } }
-    $c = Show-Menu '' $items -intro { Write-Line ("  " + (TX $r.title)) 'White' }
+    $c = Show-Menu '' $items
     switch ($c) {
         '1' { if (Confirm-Action (L '¿Aplicar? Revisa antes qué pierdes.' 'Apply? Check what you lose first.')) { $x = Invoke-Spin (L 'Aplicando' 'Applying') { param($ps, $sc) $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($sc)); $o = & $ps -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $enc 2>&1 | Out-String; @{ Code = $LASTEXITCODE; Out = $o } } @("$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe", $r.apply); if ($x.Code -eq 0) { Write-Ok (L 'Hecho.' 'Done.') } else { Write-Fail $x.Out.Trim() } }; Wait-Key }
         '2' { if (Confirm-Action (L '¿Volver atrás?' 'Go back?')) { $x = Invoke-Spin (L 'Volviendo atrás' 'Going back') { param($ps, $sc) $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($sc)); $o = & $ps -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand $enc 2>&1 | Out-String; @{ Code = $LASTEXITCODE; Out = $o } } @("$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe", $r.revert); if ($x.Code -eq 0) { Write-Ok (L 'Hecho.' 'Done.') } else { Write-Fail $x.Out.Trim() } }; Wait-Key }

@@ -8,19 +8,21 @@
     $url = '__URL__'
     $sha = '__SHA256__'
     $es = (Get-Culture).TwoLetterISOLanguageName -eq 'es'
+    # Accents as char codes: this file stays ASCII so no download or code page can garble it.
+    $o = [char]0xF3; $i = [char]0xED
     function Say([string]$e, [string]$n, [string]$c = 'Cyan') { Write-Host $(if ($es) { $e } else { $n }) -ForegroundColor $c }
 
     if ([Environment]::OSVersion.Platform -ne 'Win32NT' -or [Environment]::OSVersion.Version.Major -lt 10) {
         Say 'Optimizzzer es para Windows 10 y 11.' 'Optimizzzer is for Windows 10 and 11.' 'Red'; return
     }
-    if ($sha.Length -ne 64) { Say 'Este enlace todavia no tiene una version publicada.' 'This link has no published version yet.' 'Red'; return }
+    if ($sha.Length -ne 64) { Say "Este enlace todav${i}a no tiene una versi${o}n publicada." 'This link has no published version yet.' 'Red'; return }
 
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
     if (-not ([Security.Principal.WindowsPrincipal]$id).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
         Say 'Hacen falta permisos de administrador: se abre una ventana nueva de PowerShell. Acepta el aviso de Windows.' 'Administrator rights are needed: a new PowerShell window opens. Accept the Windows prompt.' 'Yellow'
         $exe = (Get-Process -Id $PID).Path
         try { Start-Process -FilePath $exe -Verb RunAs -ArgumentList '-NoProfile -ExecutionPolicy Bypass -NoExit -Command "irm https://kkshiiit.github.io/Optimizzzer/run | iex"' }
-        catch { Say 'No se abrio. Abre PowerShell con clic derecho > Ejecutar como administrador y pega la linea otra vez.' 'It did not open. Open PowerShell with right-click > Run as administrator and paste the line again.' 'Red' }
+        catch { Say "No se abri${o}. Abre PowerShell con clic derecho > Ejecutar como administrador y pega la l${i}nea otra vez." 'It did not open. Open PowerShell with right-click > Run as administrator and paste the line again.' 'Red' }
         return
     }
 
@@ -32,7 +34,7 @@
 
     $hash = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($bytes)).Replace('-', '')
     if ($hash -ne $sha) {
-        Say 'La descarga no coincide con la version publicada (SHA-256). No se ejecuto nada.' 'The download does not match the published version (SHA-256). Nothing was run.' 'Red'
+        Say "La descarga no coincide con la versi${o}n publicada (SHA-256). No se ejecut${o} nada." 'The download does not match the published version (SHA-256). Nothing was run.' 'Red'
         return
     }
     $text = [Text.Encoding]::UTF8.GetString($bytes)
