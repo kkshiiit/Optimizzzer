@@ -108,7 +108,7 @@ No se prometen cifras de FPS: la ganancia depende del juego y del equipo, y por 
 Para equipos que van tan lentos que abrir el navegador ya cuesta. Tiene las mismas secciones que el exe: Niveles, Personalizar, Mediciones, Limpieza, Programas y apps, Reparación, Inicio, Servicios, Tareas, Red y DNS, Modo juego, Historial, Bajo tu responsabilidad, Datos y rastros e Idioma.
 
 <p align="center">
-  <img src="docs/media/consola.gif" alt="La línea de PowerShell: descarga, comprueba el SHA-256, abre el menú y aplica el nivel Juegos" width="88%">
+  <img src="docs/media/consola.gif" alt="La versión PowerShell: menú principal, Niveles, aplicar el nivel Juegos e Historial" width="88%">
 </p>
 
 ```powershell
@@ -194,7 +194,7 @@ src/Optimizzzer.Windows   Registro, servicios, tareas, WMI, punto de restauraci�
 src/Optimizzzer.App       Interfaz WPF y línea de comandos
 tests/                    Tests xUnit del núcleo
 ps/                       Versión PowerShell (ps/src) y el script generado (optimizzzer.ps1)
-tools/                    Generador del script, capturas de la consola y el icono
+tools/                    Generador del script, capturas de la consola, icono e imágenes del README
 site/                     Página y arranque de una línea (GitHub Pages)
 scripts/                  Scripts de "Bajo tu responsabilidad" en español e inglés
 docs/                     Notas de versión, exclusiones, aviso de responsabilidad e imágenes

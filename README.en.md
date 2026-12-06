@@ -49,7 +49,7 @@ It needs Windows 10 (1903 or later) or 11. The exe uses .NET Framework 4.8, whic
 It is for PCs so slow that even opening a browser hurts. It has the same sections as the exe.
 
 <p align="center">
-  <img src="docs/media/consola.gif" alt="The PowerShell line: download, SHA-256 check, menu and the Gaming level applied" width="88%">
+  <img src="docs/media/consola.gif" alt="The PowerShell edition: main menu, Levels, applying the Gaming level and History" width="88%">
 </p>
 
 ```powershell
