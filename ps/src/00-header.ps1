@@ -21,7 +21,7 @@ param(
 Set-StrictMode -Off
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-$script:Version = '1.4.0'
+$script:Version = '1.4.1'
 # CI only: lets the one-line installer be tested end to end ('load' stops right after loading).
 if ($env:OPTIMIZZZER_SELFTEST) { $SelfTest = $true }
 $script:IsCore = $PSVersionTable.PSEdition -eq 'Core'

@@ -194,6 +194,21 @@ namespace Optimizzzer.Core.Catalog
                 "Algo más de consumo en reposo.", "Slightly higher idle power use.",
                 "501a4d13-42af-4429-9fd1-a8218c268e20", "ee12f906-d277-404b-b6da-e5fa1a576df5", 0, desktopOnly: true));
 
+            // Only the plugged-in (AC) value changes: on battery a laptop keeps turning the screen off and sleeping.
+            l.Add(PowerSetting("power.screenOffAc", Category.Power, Risk.Safe,
+                "No apagar la pantalla mientras está enchufado", "Never turn the screen off while plugged in",
+                "La pantalla deja de apagarse sola por inactividad cuando el equipo está enchufado. Con batería no cambia nada.", "The screen stops turning off on its own after inactivity while plugged in. Nothing changes on battery.",
+                "Útil para ver vídeos, seguir descargas o presentaciones sin que la pantalla se apague. Puedes apagarla con el botón del monitor.", "Handy for watching videos, following downloads or presenting without the screen going dark. You can still turn it off with the monitor button.",
+                "La pantalla queda encendida hasta que la apagues. En pantallas OLED puede marcarse una imagen fija.", "The screen stays on until you turn it off. On OLED screens a still image can burn in.",
+                "7516b95f-f776-4464-8c53-06167f40cc99", "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e", 0, desktopOnly: false));
+
+            l.Add(PowerSetting("power.sleepAc", Category.Power, Risk.Safe,
+                "No suspender mientras está enchufado", "Never sleep while plugged in",
+                "El equipo deja de suspenderse solo por inactividad cuando está enchufado. Con batería no cambia nada.", "The PC stops going to sleep on its own after inactivity while plugged in. Nothing changes on battery.",
+                "Evita que se corten descargas, actualizaciones de juegos o renders largos al dejar el equipo solo.", "Stops long downloads, game updates or renders from being cut off when you leave the PC alone.",
+                "Consume energía mientras está encendido sin uso. Puedes suspenderlo a mano desde Inicio.", "It uses power while left on and idle. You can still put it to sleep from Start.",
+                "238c9fa8-0aad-41ed-83f4-97be242c8f20", "29f6c1db-86da-48c5-9fdb-f2b67b1f44da", 0, desktopOnly: false));
+
             // ---------- Microsoft's own gaming guidance (Advanced, never in a level) ----------
 
             new TweakBuilder(l, "security.memoryIntegrity", Category.Gaming, Risk.Advanced)

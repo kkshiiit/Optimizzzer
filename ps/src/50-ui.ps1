@@ -10,7 +10,9 @@ function Split-Wrap([string]$text, [int]$start = 0) {
     # No real window (redirected output) reports 0 or a tiny width: keep 100 then.
     try { $w = $Host.UI.RawUI.WindowSize.Width; if ($w -ge 40) { $width = $w - 1 } } catch { }
     if ($text.Length + $start -le $width) { return , @($text) }
-    $indent = ' ' * ($start + ($text.Length - $text.TrimStart().Length))
+    $indentLen = $start + ($text.Length - $text.TrimStart().Length)
+    if ($indentLen -gt [int]($width * 0.6)) { $indentLen = 9 }
+    $indent = ' ' * $indentLen
     $lines = New-Object System.Collections.Generic.List[string]
     $cur = $text.Substring(0, $text.Length - $text.TrimStart().Length); $first = $true
     foreach ($word in ($text.Trim() -split ' ')) {
@@ -89,7 +91,7 @@ function Show-Menu([string]$title, $items, [string]$backText = '', [scriptblock]
         foreach ($i in $items) {
             Write-Host ('  {0,3}  ' -f $i.Key) -ForegroundColor Cyan -NoNewline
             Write-Host $i.Text -NoNewline
-            if ($i.Hint) { Write-Host ('   ' + $i.Hint) -ForegroundColor DarkGray } else { Write-Host '' }
+            if ($i.Hint) { Write-Wrapped ('   ' + $i.Hint) 'DarkGray' (7 + $i.Text.Length) } else { Write-Host '' }
         }
         Write-Host ''
         Write-Host '    0  ' -ForegroundColor Cyan -NoNewline
