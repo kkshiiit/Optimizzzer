@@ -2,7 +2,7 @@
 - Dos ajustes nuevos en Energía, fuera de los niveles (solo desde Personalizar): **No apagar la pantalla mientras está enchufado** y **No suspender mientras está enchufado**. Con batería no cambia nada, y cada uno guarda tu tiempo anterior para deshacerlo.
 - Versión PowerShell: el texto largo pasa de línea entre palabras, las fichas de programas, servicios y tareas ya no se borran al abrir su menú, la búsqueda sin resultados lo avisa y es más rápida en listas largas, y las mediciones de procesos e hilos van sin decimales.
 - El arranque de una línea escribe con tildes, y la página de la línea se ve bien en el móvil.
-- Capturas de la versión PowerShell en docs/screenshots/ps, sacadas en ventanas reales de Windows 11.
+- Capturas y GIF de la versión PowerShell, sacados en ventanas reales de Windows 11 (ver el README).
 
 **Novedades en 1.4**
 - Optimizzzer para PowerShell: pega `irm https://kkshiiit.github.io/Optimizzzer/run | iex` en PowerShell como administrador y tienes las mismas opciones sin descargar el exe ni abrir el navegador. Pensado para equipos que van muy lentos.

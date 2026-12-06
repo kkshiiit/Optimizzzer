@@ -141,25 +141,6 @@ jobs:
           name: Screenshots-${{ matrix.os }}
           path: screenshots
 
-      # Run manually (workflow_dispatch) to refresh the screenshots shown in the README.
-      - name: Commit README screenshots
-        if: github.event_name == 'workflow_dispatch' && success() && matrix.os == 'windows-latest'
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force docs/screenshots | Out-Null
-          # Every Spanish screen in both themes (dark is the default) plus the small-window sizes.
-          Remove-Item docs/screenshots/*.png -ErrorAction SilentlyContinue
-          Get-ChildItem screenshots -Filter *.png | Where-Object { $_.Name -like 'Dark-Es-*' -or $_.Name -like 'Light-Es-*' -or $_.Name -like 'Size-*' } |
-            ForEach-Object { Copy-Item $_.FullName "docs/screenshots/$($_.Name)" -Force }
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots
-          git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) {
-            git commit -m "Update README screenshots [skip ci]"
-            git push origin HEAD:${{ github.ref_name }}
-          }
-
   # Publishes Optimizzzer.exe as a GitHub Release after every test above passed: either a pushed v* tag,
   # or a manual run with release_tag set (the tag is then created on the tested commit).
   release:
@@ -188,9 +169,11 @@ jobs:
           gh release create $tag Optimizzzer.exe optimizzzer.ps1 --target "${{ github.sha }}" --title "Optimizzzer $tag" --notes-file notes.md
 
   # The one-line start (irm https://kkshiiit.github.io/Optimizzzer/run | iex) is served by GitHub Pages and pinned
-  # to the release above: its SHA-256 is written into the page here. Needs Settings > Pages > Source: GitHub Actions.
+  # to a release: its SHA-256 is written into the page here. Runs after a release, and on every push to main
+  # (then pinned to the latest release). Needs Settings > Pages > Source: GitHub Actions.
   pages:
     needs: release
+    if: ${{ !cancelled() && (needs.release.result == 'success' || (needs.release.result == 'skipped' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request')) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -205,17 +188,34 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${{ inputs.release_tag || github.ref_name }}"
+          tag="${{ inputs.release_tag }}"
+          if [ -z "$tag" ]; then
+            case "${{ github.ref }}" in
+              refs/tags/v*) tag="${{ github.ref_name }}" ;;
+              *) tag=$(gh release view --repo "${{ github.repository }}" --json tagName --jq .tagName) ;;
+            esac
+          fi
           gh release download "$tag" --pattern optimizzzer.ps1 --dir dl --repo "${{ github.repository }}"
           sha=$(sha256sum dl/optimizzzer.ps1 | cut -d' ' -f1 | tr 'a-f' 'A-F')
           url="https://github.com/${{ github.repository }}/releases/download/$tag/optimizzzer.ps1"
-          mkdir _site && cp -r site/. _site/
+          mkdir -p _site/media && cp -r site/. _site/
+          # The page shows the same images as the README; they live once, in docs/media.
+          cp docs/media/icon.png docs/media/banner.png docs/media/consola.gif _site/media/
           for f in _site/index.html _site/run/index.html; do sed -i "s|__TAG__|$tag|g; s|__SHA256__|$sha|g; s|__URL__|$url|g" "$f"; done
           touch _site/.nojekyll
           grep -q "$sha" _site/run/index.html
+          echo "SHA=$sha" >> "$GITHUB_ENV"
           echo "optimizzzer.ps1 $tag $sha"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
+      # The deploy step only says it uploaded: fetch the live one-liner and check it carries the release hash.
+      - name: Check the live one-liner
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsSL "${{ steps.deploy.outputs.page_url }}run" | grep -q "$SHA"; then echo "Live and pinned to $SHA"; exit 0; fi
+            sleep 20
+          done
+          echo "::error::${{ steps.deploy.outputs.page_url }}run does not serve the release hash"; exit 1
