@@ -15,7 +15,7 @@ permissions:
 jobs:
   shots:
     runs-on: windows-11-arm
-    timeout-minutes: 60
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Take the screenshots

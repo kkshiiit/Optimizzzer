@@ -53,19 +53,18 @@ Remove-Module PSReadLine -ErrorAction SilentlyContinue
 Clear-Host
 $start
 "@ -Encoding UTF8
-    $c = Start-Process conhost.exe -ArgumentList "`"$exe`" -NoProfile -ExecutionPolicy Bypass -NoExit -File `"$prep`"" -PassThru
-    $deadline = (Get-Date).AddSeconds(30)
+    $p = Start-Process $exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -NoExit -File `"$prep`"" -PassThru
+    $deadline = (Get-Date).AddSeconds(40)
     while ((Get-Date) -lt $deadline) {
-        $c.Refresh()
-        $child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($c.Id)" | Where-Object { $_.Name -match 'powershell|pwsh' } | Select-Object -First 1
-        if ($child -and $c.MainWindowHandle -ne 0) { return @{ Conhost = $c; Pid = $child.ProcessId; Hwnd = $c.MainWindowHandle } }
-        Start-Sleep -Milliseconds 300
+        Start-Sleep -Milliseconds 500
+        $h = (& $tool hwnd $p.Id | Select-Object -Last 1) -as [long]
+        if ($h) { return @{ Proc = $p; Pid = $p.Id; Hwnd = $h } }
     }
+    Write-Host "  window list: $((Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { "$($_.Name)=$($_.MainWindowHandle)" }) -join ', ')"
     throw "No window for $exe"
 }
 function Close-Window($w) {
-    Get-CimInstance Win32_Process -Filter "ParentProcessId=$($w.Conhost.Id)" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-    Stop-Process -Id $w.Conhost.Id -Force -ErrorAction SilentlyContinue
+    Stop-Process -Id $w.Pid -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 500
 }
 function Send($w, [string]$text, [switch]$NoEnter) {
@@ -89,6 +88,8 @@ function Step($w, $keys, [string]$pattern, [string]$name, [int]$seconds = 60) {
     if (Wait-For $w $pattern $seconds) { if ($name) { Shot $w $name } }
 }
 $menu = 'Elige una opci'
+$exitCode = 0
+try {
 
 Write-Host '== One-line start'
 $w = Open-Window $winps -Prompt
@@ -175,3 +176,9 @@ $n = @(Get-ChildItem $Out -Filter *.png).Count
 Write-Host "$n screenshots in $Out"
 if ($script:Problems.Count) { Write-Host ("Problems:`n  " + ($script:Problems -join "`n  ")) }
 if ($n -lt 30) { throw "Only $n screenshots" }
+} catch {
+    Write-Host "FAILED: $($_.Exception.Message)`n$($_.ScriptStackTrace)"
+    $exitCode = 1
+}
+# The local web server runs on a background thread: end the process explicitly.
+[Environment]::Exit($exitCode)

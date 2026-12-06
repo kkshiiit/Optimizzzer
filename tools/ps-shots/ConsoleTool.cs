@@ -3,6 +3,7 @@
 //   ConsoleTool wait <pid> <regex> <sec>  waits until the visible window text matches
 //   ConsoleTool text <pid>                prints the visible window text
 //   ConsoleTool shot <hwnd> <file.png>    saves the window as it is drawn on screen
+//   ConsoleTool hwnd <pid>                prints the window of that process's console
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;
@@ -36,6 +37,7 @@ static class ConsoleTool
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
 
     [DllImport("kernel32.dll")] static extern bool FreeConsole();
+    [DllImport("kernel32.dll")] static extern IntPtr GetConsoleWindow();
     [DllImport("kernel32.dll")] static extern bool AttachConsole(int pid);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     static extern IntPtr CreateFile(string name, uint access, uint share, IntPtr sec, uint disp, uint flags, IntPtr tmpl);
@@ -54,6 +56,8 @@ static class ConsoleTool
 
     static int Main(string[] a)
     {
+        // Bind the output streams now: after attaching to another console they would write into that window.
+        var o = Console.Out; var e = Console.Error;
         try
         {
             switch (a[0])
@@ -62,6 +66,7 @@ static class ConsoleTool
                 case "wait": return Wait(int.Parse(a[1]), a[2], int.Parse(a[3]));
                 case "text": Console.Out.Write(Text(int.Parse(a[1]))); return 0;
                 case "shot": return Shot(new IntPtr(long.Parse(a[1])), a[2]);
+                case "hwnd": Open(int.Parse(a[1]), "CONOUT$"); o.WriteLine(GetConsoleWindow().ToInt64()); return 0;
             }
         }
         catch (Exception ex) { Console.Error.WriteLine(ex.Message); }
