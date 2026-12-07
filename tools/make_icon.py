@@ -38,5 +38,5 @@ if __name__ == "__main__":
     sizes = [16, 24, 32, 48, 64, 128, 256]
     big = draw(256)
     big.save(out, format="ICO", sizes=[(n, n) for n in sizes])
-    draw(256).save(os.path.join(os.path.dirname(__file__), "..", "docs", "icon.png"))
+    draw(256).save(os.path.join(os.path.dirname(__file__), "..", "docs", "media", "icon.png"))
     print("wrote", os.path.abspath(out))
