@@ -32,7 +32,7 @@ Design Read: a Windows desktop utility for people tuning their own PC (from begi
 | Focus | A 2 px focus ring in the accent color on every control | Keyboard users must always see where they are (R-32). |
 | Hit targets | Rows and buttons at least 40 px tall, with icon buttons 40x40 inside a 44 px row | These sizes are comfortable for mouse, touch and pen. |
 | Identity motif | The risk marker: an icon plus a word at the start of every tweak row, repeated in the review screen and the report | It is the one element that makes this app recognisable, and it carries the main idea: know what you are changing. |
-| Logo | None. The product name is set as text. | No logo was supplied (R-23). |
+| Logo | The Shitakoi family seal: a red hanko square with the gauge drawn in line, used as the app icon (`Resources/app.ico`). Inside the app the product name stays as text. | The owner asked for one icon per app in the Shitakoi family (Dec 2026), light and dark. |
 
 ## Tokens
 

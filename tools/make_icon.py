@@ -1,4 +1,8 @@
-"""Draws the Optimizzzer icon (a gauge with its needle on the right, on a dark rounded square) and writes app.ico.
+"""Draws the OLD Optimizzzer icon (a gauge with its needle on the right, on a dark rounded square) and writes app.ico.
+
+Since December 2026 the committed app.ico and docs/media/icon.png are the Shitakoi family seal
+(red hanko square with the gauge in line), made with the Shitakoi icon generator outside this repo.
+Running this script brings the old icon back.
 
 Run: python3 tools/make_icon.py   (needs Pillow). The result is committed, so builds do not need Python.
 """

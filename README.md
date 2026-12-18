@@ -1,22 +1,30 @@
-<p align="center">
-  <img src="docs/media/banner.png" alt="Optimizzzer: optimizador para Windows 10 y 11" width="100%">
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest"><img src="https://img.shields.io/github/v/release/kkshiiit/Optimizzzer?label=versi%C3%B3n&color=4CC2FF" alt="Última versión"></a>
-  <a href="https://github.com/kkshiiit/Optimizzzer/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/kkshiiit/Optimizzzer/build.yml?branch=main&label=pruebas" alt="Estado de las pruebas"></a>
-  <a href="https://github.com/kkshiiit/Optimizzzer/releases"><img src="https://img.shields.io/github/downloads/kkshiiit/Optimizzzer/total?label=descargas&color=6CCB7F" alt="Descargas"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white" alt="Windows 10 y 11">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/kkshiiit/Optimizzzer?label=licencia&color=A8A8B0" alt="Licencia MIT"></a>
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-oscuro.png">
+  <img src="docs/media/banner.png" alt="Optimizzzer, una app de Shitakoi 下恋: Windows más liviano y rápido, y cada cambio se deshace con un clic" width="100%">
+</picture>
 
-<p align="center">
-  <b>Español</b> · <a href="README.en.md">English</a>
-</p>
+<br>
 
-Optimizzzer ajusta Windows 10 y 11 para que vaya más ligero: menos telemetría y anuncios, menos procesos en segundo plano y mejor respuesta en juegos. Antes de tocar nada te dice qué va a cambiar y qué pierdes, guarda el valor anterior de cada cambio y lo deshace con un clic.
+[![Última versión](https://img.shields.io/github/v/release/kkshiiit/Optimizzzer?label=versi%C3%B3n&style=flat-square&color=d7263d)](https://github.com/kkshiiit/Optimizzzer/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/kkshiiit/Optimizzzer/total?label=descargas&style=flat-square&color=1b1b1b)](https://github.com/kkshiiit/Optimizzzer/releases)
+[![Pruebas](https://img.shields.io/github/actions/workflow/status/kkshiiit/Optimizzzer/build.yml?branch=main&label=pruebas&style=flat-square)](https://github.com/kkshiiit/Optimizzzer/actions/workflows/build.yml)
+[![Windows 10 y 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#instalar)
+[![Licencia MIT](https://img.shields.io/github/license/kkshiiit/Optimizzzer?label=licencia&style=flat-square&color=5c564d)](LICENSE)
 
-Es un solo `Optimizzzer.exe` de unos 500 KB que no se instala, o un menú en PowerShell que no descarga nada al disco.
+<b>Español</b> · <a href="README.en.md">English</a>
+
+**Windows 10 y 11 más livianos y rápidos: menos telemetría, menos anuncios y menos procesos de fondo.**<br>
+Antes de tocar nada te dice qué cambia y qué perdés, y cada cambio se deshace con un clic. Un solo `.exe` de unos 500 KB que no se instala.
+
+<a href="https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe"><img src="https://img.shields.io/badge/Descargar-Optimizzzer.exe-d7263d?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar Optimizzzer.exe" height="44"></a>
+&nbsp;
+<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Invitar_un_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Invitar un cafecito" height="44"></a>
+
+</div>
+
+---
 
 <p align="center">
   <img src="docs/media/app.gif" alt="Recorrido por la app: Inicio, Niveles, vista previa de un nivel, resultado e Historial" width="88%">
@@ -24,25 +32,25 @@ Es un solo `Optimizzzer.exe` de unos 500 KB que no se instala, o un menú en Pow
 
 ## Contenido
 
-- [Empezar](#empezar)
+- [Uso](#uso)
 - [Qué hace](#qué-hace)
 - [Versión para PowerShell](#versión-para-powershell)
+- [Instalar](#instalar)
 - [Seguridad y deshacer](#seguridad-y-deshacer)
+- [Privacidad](#privacidad)
 - [Qué no hace](#qué-no-hace)
 - [Línea de comandos](#línea-de-comandos)
-- [Cómo se prueba](#cómo-se-prueba)
-- [Estructura del repositorio](#estructura-del-repositorio)
-- [Compilar](#compilar)
-- [Créditos y licencia](#créditos-y-licencia)
+- [Para desarrollar](#para-desarrollar)
+- [Apoyar](#apoyar)
 - [Autor](#autor)
+- [Créditos y licencia](#créditos-y-licencia)
 
-## Empezar
+## Uso
 
-| Con ventana | Sin descargar nada |
-|---|---|
-| 1. Descarga [`Optimizzzer.exe`](https://github.com/kkshiiit/Optimizzzer/releases/latest) de la última versión.<br>2. Ábrelo. Windows SmartScreen avisa porque el exe no está firmado: pulsa "Más información" y "Ejecutar de todas formas".<br>3. Elige un nivel en Inicio o ve a Personalizar. | 1. Clic derecho en Inicio y elige **Terminal (administrador)**.<br>2. Pega esta línea y pulsa Enter:<br>`irm https://kkshiiit.github.io/Optimizzzer/run \| iex`<br>3. Elige con números; `0` vuelve atrás. |
-
-Necesita Windows 10 (1903 o posterior) u 11. El exe usa .NET Framework 4.8, que ya viene con Windows. Las notas de cada versión incluyen el SHA-256 de los dos archivos.
+1. Descargá [`Optimizzzer.exe`](https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe) y abrilo. No se instala.
+2. Esperá el análisis: te muestra cómo está tu Windows hoy.
+3. Elegí un nivel en Inicio (Rápido, Equilibrado, Juegos o Máximo) o andá a **Personalizar** para elegir ajuste por ajuste.
+4. Revisá la vista previa y tocá **Aplicar**. Si algo no te gusta, lo deshacés desde **Historial**.
 
 ## Qué hace
 
@@ -53,7 +61,7 @@ Necesita Windows 10 (1903 o posterior) u 11. El exe usa .NET Framework 4.8, que 
   </tr>
   <tr>
     <td><b>Niveles en un clic.</b> Rápido, Equilibrado, Juegos y Máximo. Cada uno incluye el anterior.</td>
-    <td><b>Vista previa.</b> Antes de aplicar ves cada cambio, qué ganas, qué pierdes y si hace falta reiniciar.</td>
+    <td><b>Vista previa.</b> Antes de aplicar ves cada cambio, qué ganás, qué perdés y si hace falta reiniciar.</td>
   </tr>
   <tr>
     <td><img src="docs/media/personalizar.png" alt="Personalizar, ajuste por ajuste"></td>
@@ -68,7 +76,7 @@ Necesita Windows 10 (1903 o posterior) u 11. El exe usa .NET Framework 4.8, que 
     <td><img src="docs/media/mediciones.png" alt="Mediciones"></td>
   </tr>
   <tr>
-    <td><b>Programas y apps.</b> Programas, juegos y apps de la Store. Desinstala varios a la vez y luego busca sus restos.</td>
+    <td><b>Programas y apps.</b> Programas, juegos y apps de la Store. Desinstalás varios a la vez y la app busca sus restos.</td>
     <td><b>Mediciones.</b> Arranque, apagado, CPU, memoria, procesos y disco, con gráfico por métrica y CSV.</td>
   </tr>
 </table>
@@ -88,13 +96,13 @@ No se prometen cifras de FPS: la ganancia depende del juego y del equipo, y por 
 - **Limpieza:** calcula el espacio antes de borrar, incluida la caché de Edge, Chrome y Firefox. "Qué ocupa más" muestra las 20 carpetas más grandes, solo para mirar.
 - **Programas y apps:** Steam, Epic, Riot, EA, Ubisoft, Battle.net, GOG y Xbox. Los restos van a la Papelera y las claves se guardan en un `.reg` antes de borrarlas.
 - **Reparación:** 17 herramientas (DISM, SFC, disco, red, Firewall, Windows Update, Store, iconos, audio, hora, cola de impresión, WMI y más). Cada una dice cuándo usarla y qué hace.
-- **Red y DNS:** dice qué DNS usas por nombre, mide la velocidad real de cada uno y vuelve al anterior.
+- **Red y DNS:** dice qué DNS usás por nombre, mide la velocidad real de cada uno y vuelve al anterior.
 - **Programas de inicio, Servicios y Tareas:** con guía de qué tocar y qué dejar, y los cambios de cada nivel marcados.
 - **Modo juego temporal:** pausa Windows Update un día, usa Alto rendimiento y cierra las apps que marques. Al apagarlo todo vuelve como estaba.
 - **Historial:** deshacer cada cambio o una sesión entera.
 - **Cambios revertidos:** detecta los ajustes que deshizo una actualización de Windows y los vuelve a aplicar.
 - **Buscador Ctrl+K**, tema oscuro y claro, 5 colores de acento, modo ligero automático en equipos modestos y ventana que entra en cualquier pantalla (F11 para pantalla completa).
-- **Selecciones `.optz`:** exporta tu configuración y repítela en otro PC.
+- **Selecciones `.optz`:** exportás tu configuración y la repetís en otra PC.
 
 </details>
 
@@ -124,23 +132,39 @@ Qué hace esa línea:
 
 El script sale del mismo catálogo que el exe: [`tools/Optimizzzer.PsGen`](tools/Optimizzzer.PsGen) lee `Optimizzzer.Core` y une los módulos de [`ps/src`](ps/src). Lo cambiado desde PowerShell se deshace desde PowerShell, y lo del exe, desde el exe.
 
-¿Prefieres leerlo antes? Descarga `optimizzzer.ps1` de la release y ejecútalo con `powershell -ExecutionPolicy Bypass -File optimizzzer.ps1`.
+¿Preferís leerlo antes? Descargá `optimizzzer.ps1` de la release y ejecutalo con `powershell -ExecutionPolicy Bypass -File optimizzzer.ps1`.
+
+## Instalar
+
+Optimizzzer no se instala: es un solo archivo. Necesita Windows 10 (1903 o posterior) u 11 y .NET Framework 4.8, que ya viene con Windows.
+
+| Con ventana | Sin descargar nada |
+|---|---|
+| 1. Descargá [`Optimizzzer.exe`](https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe).<br>2. Abrilo. **Windows SmartScreen va a avisar** porque el exe no está firmado: tocá "Más información" y "Ejecutar de todas formas".<br>3. Elegí un nivel en Inicio o andá a Personalizar. | 1. Clic derecho en Inicio y elegí **Terminal (administrador)**.<br>2. Pegá esta línea y apretá Enter:<br>`irm https://kkshiiit.github.io/Optimizzzer/run \| iex`<br>3. Elegí con números; `0` vuelve atrás. |
+
+Las notas de cada versión traen el SHA-256 de los dos archivos, para que puedas comprobar que son los originales.
 
 ## Seguridad y deshacer
 
 - Antes de cada nivel se crea un punto de restauración de Windows.
 - Cada cambio guarda su valor anterior. Si un ajuste falla a medias, se revierte solo.
 - Las webs y carpetas se abren sin permisos de administrador, las DLL solo se cargan de System32 y la carpeta de datos es solo para administradores.
-- Todo queda en `C:\ProgramData\Optimizzzer`: el diario para deshacer, las mediciones (se borran a los 7 días, salvo las exportadas), la copia del DNS y tus ajustes. La única otra huella es la tarea "Medir después de reiniciar", y solo si la programas. En Ajustes > Datos y rastros ves qué hay y lo borras.
-- Es portable: lo puedes llevar en un USB.
+- Todo queda en `C:\ProgramData\Optimizzzer`: el diario para deshacer, las mediciones (se borran a los 7 días, salvo las exportadas), la copia del DNS y tus ajustes. La única otra huella es la tarea "Medir después de reiniciar", y solo si la programás. En Ajustes > Datos y rastros ves qué hay y lo borrás.
+- Es portable: lo podés llevar en un USB.
 
-Si ejecutas la app con otra cuenta de administrador, los ajustes de usuario (HKCU) se aplican a esa cuenta.
+Si abrís la app con otra cuenta de administrador, los ajustes de usuario (HKCU) se aplican a esa cuenta.
+
+## Privacidad
+
+- No tiene cuenta, publicidad ni analíticas, y no manda nada a ningún servidor.
+- Solo usa internet cuando vos lo pedís, por ejemplo para medir la velocidad de los DNS o, en la versión de PowerShell, para bajar el script de la release.
+- Todo lo que guarda queda en tu PC, en `C:\ProgramData\Optimizzzer`, y lo podés borrar desde Ajustes > Datos y rastros.
 
 ## Qué no hace
 
 No aplica ajustes placebo ni peligrosos, como `Win32PrioritySeparation`, los "liberadores de RAM" o desactivar las mitigaciones de Spectre. La lista y el motivo de cada uno están en [docs/EXCLUDED.md](docs/EXCLUDED.md).
 
-Quitar Copilot, Xbox, Edge o la Store, desactivar Defender y pausar Windows Update durante años no están en los niveles. Viven en una página aparte, **Bajo tu responsabilidad**, que pide aceptar un aviso. Cada acción se puede guardar como script `.ps1` (también en [`scripts/`](scripts)). Lee [docs/RESPONSABILIDAD.md](docs/RESPONSABILIDAD.md) antes de usarla.
+Quitar Copilot, Xbox, Edge o la Store, desactivar Defender y pausar Windows Update durante años no están en los niveles. Viven en una página aparte, **Bajo tu responsabilidad**, que pide aceptar un aviso. Cada acción se puede guardar como script `.ps1` (también en [`scripts/`](scripts)). Leé [docs/RESPONSABILIDAD.md](docs/RESPONSABILIDAD.md) antes de usarla.
 
 ## Línea de comandos
 
@@ -157,7 +181,31 @@ Optimizzzer.exe -Measure antes-de-jugar
 
 `-Help` muestra todas las opciones. `-DryRun` enseña los cambios sin aplicarlos.
 
-## Cómo se prueba
+## Para desarrollar
+
+### Estructura
+
+```
+src/Optimizzzer.Core      Modelo, motor, diario para deshacer y catálogo de ajustes (sin llamadas a Windows)
+src/Optimizzzer.Windows   Registro, servicios, tareas, WMI, punto de restauración, limpieza, DNS
+src/Optimizzzer.App       Interfaz WPF y línea de comandos
+tests/                    Tests xUnit del núcleo
+ps/                       Versión PowerShell (ps/src) y el script generado (optimizzzer.ps1)
+tools/                    Generador del script, capturas de la consola, icono e imágenes del README
+site/                     Página y arranque de una línea (GitHub Pages)
+scripts/                  Scripts de "Bajo tu responsabilidad" en español e inglés
+docs/                     Notas de versión, exclusiones, aviso de responsabilidad e imágenes
+```
+
+### Compilar
+
+- Núcleo y tests, en cualquier sistema: `dotnet test tests/Optimizzzer.Tests`
+- Ejecutable: `dotnet build src/Optimizzzer.App -c Release`. Funciona en Windows y en Linux, porque la interfaz se construye en C# sin XAML compilado.
+- Script de PowerShell: `OPTIMIZZZER_WRITE_SCRIPTS=1 dotnet test tests/Optimizzzer.Tests` lo regenera desde el catálogo.
+
+Las novedades de cada versión están en [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
+
+### Cómo se prueba
 
 Cada cambio de código pasa por dos Windows reales en GitHub Actions: Windows 11 Enterprise (10.0.26200) y Windows Server 2025.
 
@@ -173,40 +221,40 @@ Cada cambio de código pasa por dos Windows reales en GitHub Actions: Windows 11
 </details>
 
 <details>
-<summary><b>Si usas Windows 10</b></summary>
+<summary><b>Si usás Windows 10</b></summary>
 
-GitHub ya no ofrece máquinas con Windows 10, así que no se prueba automáticamente. Haz antes una pasada en una máquina virtual:
+GitHub ya no ofrece máquinas con Windows 10, así que no se prueba automáticamente. Hacé antes una pasada en una máquina virtual:
 
-1. Abre la app y completa el análisis.
-2. Aplica el nivel Rápido desde Inicio.
-3. Comprueba en Historial que aparecen los cambios.
-4. Pulsa "Deshacer toda la sesión" y analiza de nuevo: el estado debe ser el de antes.
-5. Prueba Limpieza y Red y DNS, incluido "Volver a mi DNS anterior".
-6. Cambia el tema y el idioma, y navega con el teclado (Tab, Enter, Esc).
+1. Abrí la app y completá el análisis.
+2. Aplicá el nivel Rápido desde Inicio.
+3. Fijate en Historial que aparezcan los cambios.
+4. Tocá "Deshacer toda la sesión" y analizá de nuevo: el estado tiene que ser el de antes.
+5. Probá Limpieza y Red y DNS, incluido "Volver a mi DNS anterior".
+6. Cambiá el tema y el idioma, y navegá con el teclado (Tab, Enter, Esc).
 
 </details>
 
-## Estructura del repositorio
+## Apoyar
 
-```
-src/Optimizzzer.Core      Modelo, motor, diario para deshacer y catálogo de ajustes (sin llamadas a Windows)
-src/Optimizzzer.Windows   Registro, servicios, tareas, WMI, punto de restauración, limpieza, DNS
-src/Optimizzzer.App       Interfaz WPF y línea de comandos
-tests/                    Tests xUnit del núcleo
-ps/                       Versión PowerShell (ps/src) y el script generado (optimizzzer.ps1)
-tools/                    Generador del script, capturas de la consola, icono e imágenes del README
-site/                     Página y arranque de una línea (GitHub Pages)
-scripts/                  Scripts de "Bajo tu responsabilidad" en español e inglés
-docs/                     Notas de versión, exclusiones, aviso de responsabilidad e imágenes
-```
+Optimizzzer es **gratis, sin publicidad y con todo el código a la vista**. Si te sirve, podés invitar un cafecito:
 
-## Compilar
+<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Invitar_un_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Invitar un cafecito" height="40"></a>
 
-- Núcleo y tests, en cualquier sistema: `dotnet test tests/Optimizzzer.Tests`
-- Ejecutable: `dotnet build src/Optimizzzer.App -c Release`. Funciona en Windows y en Linux, porque la interfaz se construye en C# sin XAML compilado.
-- Script de PowerShell: `OPTIMIZZZER_WRITE_SCRIPTS=1 dotnet test tests/Optimizzzer.Tests` lo regenera desde el catálogo.
+También ayuda dejar una ⭐ en el repo y pasarle la app a alguien con la PC lenta. ¿Encontraste un error o tenés una idea? Abrí un [issue](https://github.com/kkshiiit/Optimizzzer/issues).
 
-Las novedades de cada versión están en [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md).
+## Autor
+
+Hecho por **[kkshiiit](https://github.com/kkshiiit)**.
+
+[![TikTok](https://img.shields.io/badge/TikTok-@kkshiiitt-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@kkshiiitt)
+[![Instagram](https://img.shields.io/badge/Instagram-@kkshiii.t-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/kkshiii.t)
+[![YouTube](https://img.shields.io/badge/YouTube-@kkshiii.t-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@kkshiii.t)
+
+Optimizzzer es una app de **Shitakoi 下恋**, apps chiquitas hechas con cuidado.
+
+[![Shitakoi en TikTok](https://img.shields.io/badge/TikTok-@shitakoiapps-d7263d?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@shitakoiapps)
+[![Shitakoi en Instagram](https://img.shields.io/badge/Instagram-@shitakoiapps-d7263d?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/shitakoiapps)
+[![Shitakoi en X](https://img.shields.io/badge/X-@shitakoiapps-d7263d?style=for-the-badge&logo=x&logoColor=white)](https://x.com/shitakoiapps)
 
 ## Créditos y licencia
 
@@ -219,17 +267,11 @@ Los ajustes se reimplementaron a partir de la documentación de Microsoft y del 
 
 Las reglas de diseño vienen de [antislop](https://github.com/miqdadbadjuber/anti-slop) (MIT). La dirección visual está en [DESIGN.md](DESIGN.md).
 
-Licencia MIT: ver [LICENSE](LICENSE). Úsalo bajo tu responsabilidad.
+Licencia MIT: ver [LICENSE](LICENSE). Usalo bajo tu responsabilidad.
 
-## Autor
+---
 
-Hecho por **kkshiiit**.
-
-<p>
-  <a href="https://github.com/kkshiiit"><img src="https://img.shields.io/badge/GitHub-kkshiiit-181717?logo=github&logoColor=white" alt="GitHub: kkshiiit"></a>
-  <a href="https://www.instagram.com/kkshiii.t"><img src="https://img.shields.io/badge/Instagram-kkshiii.t-E4405F?logo=instagram&logoColor=white" alt="Instagram: kkshiii.t"></a>
-  <a href="https://www.tiktok.com/@kkshiiitt"><img src="https://img.shields.io/badge/TikTok-kkshiiitt-000000?logo=tiktok&logoColor=white" alt="TikTok: kkshiiitt"></a>
-  <a href="https://youtube.com/@kkshiii.t"><img src="https://img.shields.io/badge/YouTube-kkshiii.t-FF0000?logo=youtube&logoColor=white" alt="YouTube: kkshiii.t"></a>
+<p align="center">
+  <b>Por Shitakoi 下恋</b><br>
+  <sub>侘び寂び: lo simple e imperfecto también es lindo.</sub>
 </p>
-
-¿Encontraste un fallo o tienes una idea? Abre un [issue](https://github.com/kkshiiit/Optimizzzer/issues).
