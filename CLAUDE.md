@@ -34,3 +34,14 @@ Only an explicit choice of antislop during or after selects a session mode. A re
 If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
 To update antislop later: download `antislop.md` again, or run `npx antislop-ai --update` if it was installed as skill folders.
 <!-- antislop:end -->
+
+<!-- leyes-ux:inicio -->
+## Shitakoi UX laws (required)
+
+Optimizzzer is part of the Shitakoi 下恋 family. Every screen, visible text, README and page follows [`docs/LEYES-UX.md`](docs/LEYES-UX.md) (Spanish): Fitts, Hick, Miller, Jakob, Tesler, Zeigarnik, Zajonc, Uniformidad, Proximidad and Prägnanz. On a computer, everything you click is at least 32 px.
+
+- Read `docs/LEYES-UX.md` before touching anything visible.
+- After every visible change, do the review pass: screenshots of every page, sheet, palette and dialog (light and dark), checklist screen by screen, fix and repeat until a whole pass finds nothing. Also look for bugs nobody asked about (buttons that do nothing, clipped text, things off the window).
+- The automatic check runs in `-SelfTest` (GitHub Actions): `SelfTestTools.UxCheck` on every screenshot, report in `revision-ux.txt`. It must stay green. New pages or overlays go through `Verify(...)` in `Program.cs`.
+- In the PR, tick the template's boxes and add before/after screenshots.
+<!-- leyes-ux:fin -->
