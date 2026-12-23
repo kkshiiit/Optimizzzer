@@ -70,14 +70,20 @@ namespace Optimizzzer.App
                         Rect box;
                         try { box = fe.TransformToAncestor(root).TransformBounds(new Rect(fe.RenderSize)); }
                         catch (InvalidOperationException) { continue; }
+                        // A control in the window's rows that sits past either side counts, even when it is
+                        // wholly outside; one scrolled away above or below does not.
+                        bool inRows = box.Bottom > 0 && box.Top < view.Height;
+                        if (box.Width >= 1 && box.Height >= 1 && inRows && (box.Left < -0.5 || box.Right > view.Width + 0.5))
+                        {
+                            var sideText = TextOf(fe);
+                            UxFindings.Add(where + ": " + c.GetType().Name + " '" + (sideText.Length > 0 ? sideText : "(no text)") + "' goes past the side of the window");
+                        }
                         if (box.Width >= 1 && box.Height >= 1 && box.IntersectsWith(view))
                         {
                             var text = TextOf(fe);
                             var label = c.GetType().Name + " '" + (text.Length > 0 ? text : "(no text)") + "'";
                             if (box.Width + 0.5 < min || box.Height + 0.5 < min)
                                 UxFindings.Add(where + ": [Fitts] " + label + " is " + Math.Round(box.Width) + " x " + Math.Round(box.Height) + ", less than " + min + " x " + min);
-                            if (box.Left < -0.5 || box.Right > view.Width + 0.5)
-                                UxFindings.Add(where + ": " + label + " goes past the side of the window");
                             if (c is System.Windows.Controls.Primitives.ButtonBase && text.Length == 0
                                 && string.IsNullOrWhiteSpace(System.Windows.Automation.AutomationProperties.GetName(fe))
                                 && string.IsNullOrWhiteSpace(fe.ToolTip as string))
