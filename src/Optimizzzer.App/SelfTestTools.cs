@@ -62,6 +62,7 @@ namespace Optimizzzer.App
                     var c = VisualTreeHelper.GetChild(d, i);
                     var fe = c as FrameworkElement;
                     if (fe != null && !fe.IsVisible) continue;
+                    if (c is System.Windows.Controls.Primitives.ScrollBar) continue; // the scroll bar's own parts follow Windows, not this app
                     bool clickable = c is System.Windows.Controls.Primitives.ButtonBase || c is System.Windows.Controls.ComboBox
                         || c is System.Windows.Controls.TextBox || c is System.Windows.Controls.Slider;
                     if (fe != null && clickable)

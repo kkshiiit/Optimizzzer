@@ -200,7 +200,7 @@ namespace Optimizzzer.App.Pages
                 advice = Ui.Stack(0, Ui.Text(Loc.S(note.What), 13, false, "Fg"), Ui.Text(text, 13, true, brush));
             }
             var search = Ui.Subtle(Loc.S("Buscar en internet", "Search the web"), () => Launcher.SearchWeb(i.DisplayName + " " + i.Name), Icons.Web, Loc.S("Buscar en internet qué es ", "Search the web for ") + i.DisplayName);
-            search.Padding = new Thickness(0); search.MinHeight = 28; search.FontSize = 13; search.HorizontalAlignment = HorizontalAlignment.Left;
+            search.Padding = new Thickness(0); search.MinHeight = 32; search.FontSize = 13; search.HorizontalAlignment = HorizontalAlignment.Left;
             search.SetResourceReference(Control.ForegroundProperty, "AccentText");
             var info = Ui.Stack(4,
                 Ui.Row(10, Ui.Text(i.DisplayName, 14, true), Ui.Text(i.Running ? Loc.S("En ejecución", "Running") : Loc.S("Detenido", "Stopped"), 12, false, i.Running ? "Success" : "FgMuted", wrap: false),
@@ -351,7 +351,7 @@ namespace Optimizzzer.App.Pages
                     Ui.Text(Loc.S(note.What) + (note.Estimated ? Loc.S(" (estimado por el nombre)", " (estimated from the name)") : ""), 13, false, "Fg"),
                     Ui.Text(Loc.S("Si la desactivas: ", "If you turn it off: ") + Loc.S(note.IfOff), 13, true, note.IfOff.Es.StartsWith("No la desactives") ? "Advanced" : "Moderate"));
             var search = Ui.Subtle(Loc.S("Buscar en internet", "Search the web"), () => Launcher.SearchWeb(i.Name + " scheduled task"), Icons.Web, Loc.S("Buscar en internet qué es ", "Search the web for ") + i.Name);
-            search.Padding = new Thickness(0); search.MinHeight = 28; search.FontSize = 13; search.HorizontalAlignment = HorizontalAlignment.Left;
+            search.Padding = new Thickness(0); search.MinHeight = 32; search.FontSize = 13; search.HorizontalAlignment = HorizontalAlignment.Left;
             search.SetResourceReference(Control.ForegroundProperty, "AccentText");
             var info = Ui.Stack(4, Ui.Text(i.Name, 14, true), Ui.Muted(i.Folder + " · " + last, 12),
                 string.IsNullOrWhiteSpace(i.Description) ? null : Ui.Clamped(i.Description), impact, search);

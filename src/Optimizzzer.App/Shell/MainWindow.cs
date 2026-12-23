@@ -524,7 +524,7 @@ namespace Optimizzzer.App.Shell
                 var act = Ui.Subtle(actionText, () => { Remove(card); action(); });
                 act.HorizontalAlignment = HorizontalAlignment.Left;
                 act.Padding = new Thickness(0);
-                act.MinHeight = 28;
+                act.MinHeight = 32;
                 act.SetResourceReference(ForegroundProperty, "AccentText");
                 body.Children.Add(act);
             }
