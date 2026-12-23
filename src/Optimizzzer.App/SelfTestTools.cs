@@ -41,6 +41,86 @@ namespace Optimizzzer.App
             using (var fs = File.Create(Path.Combine(ShotsDir, safe + ".png"))) enc.Save(fs);
         }
 
+        /// <summary>Findings of the Shitakoi UX laws check (docs/LEYES-UX.md), gathered while the screens are photographed.</summary>
+        public static readonly System.Collections.Generic.List<string> UxFindings = new System.Collections.Generic.List<string>();
+
+        /// <summary>
+        /// Shitakoi UX laws (docs/LEYES-UX.md): on a computer everything you click is at least 32 px,
+        /// nothing goes past the window's sides, and buttons that are only an icon have a name for Narrator.
+        /// </summary>
+        public static void UxCheck(Window w, string where)
+        {
+            var root = w.Content as FrameworkElement;
+            if (root == null) return;
+            const double min = 32;
+            var view = new Rect(0, 0, root.ActualWidth, root.ActualHeight);
+            void Walk(DependencyObject d)
+            {
+                int n = VisualTreeHelper.GetChildrenCount(d);
+                for (int i = 0; i < n; i++)
+                {
+                    var c = VisualTreeHelper.GetChild(d, i);
+                    var fe = c as FrameworkElement;
+                    if (fe != null && !fe.IsVisible) continue;
+                    bool clickable = c is System.Windows.Controls.Primitives.ButtonBase || c is System.Windows.Controls.ComboBox
+                        || c is System.Windows.Controls.TextBox || c is System.Windows.Controls.Slider;
+                    if (fe != null && clickable)
+                    {
+                        Rect box;
+                        try { box = fe.TransformToAncestor(root).TransformBounds(new Rect(fe.RenderSize)); }
+                        catch (InvalidOperationException) { continue; }
+                        if (box.Width >= 1 && box.Height >= 1 && box.IntersectsWith(view))
+                        {
+                            var text = TextOf(fe);
+                            var label = c.GetType().Name + " '" + (text.Length > 0 ? text : "(no text)") + "'";
+                            if (box.Width + 0.5 < min || box.Height + 0.5 < min)
+                                UxFindings.Add(where + ": [Fitts] " + label + " is " + Math.Round(box.Width) + " x " + Math.Round(box.Height) + ", less than " + min + " x " + min);
+                            if (box.Left < -0.5 || box.Right > view.Width + 0.5)
+                                UxFindings.Add(where + ": " + label + " goes past the side of the window");
+                            if (c is System.Windows.Controls.Primitives.ButtonBase && text.Length == 0
+                                && string.IsNullOrWhiteSpace(System.Windows.Automation.AutomationProperties.GetName(fe))
+                                && string.IsNullOrWhiteSpace(fe.ToolTip as string))
+                                UxFindings.Add(where + ": icon button with no name for Narrator at " + Math.Round(box.Left) + "," + Math.Round(box.Top));
+                        }
+                        continue; // a control's own parts are not checked one by one
+                    }
+                    Walk(c);
+                }
+            }
+            Walk(root);
+        }
+
+        static string TextOf(DependencyObject d)
+        {
+            var name = System.Windows.Automation.AutomationProperties.GetName(d);
+            if (!string.IsNullOrWhiteSpace(name)) return name.Trim();
+            if (d is System.Windows.Controls.ContentControl cc && cc.Content is string s && s.Trim().Length > 0) return s.Trim();
+            if (d is System.Windows.Controls.TextBlock tb && !string.IsNullOrWhiteSpace(tb.Text)) return tb.Text.Trim();
+            if (d is System.Windows.Controls.TextBox) return "text box";
+            int n = VisualTreeHelper.GetChildrenCount(d);
+            for (int i = 0; i < n; i++)
+            {
+                var t = TextOf(VisualTreeHelper.GetChild(d, i));
+                if (t.Length > 0) return t.Length > 40 ? t.Substring(0, 40) : t;
+            }
+            return "";
+        }
+
+        /// <summary>Writes revision-ux.txt next to the screenshots and returns how many different findings there are.</summary>
+        public static int UxReport()
+        {
+            Directory.CreateDirectory(ShotsDir);
+            var groups = UxFindings.Select(f => { var k = f.IndexOf(": ", StringComparison.Ordinal); return (where: f.Substring(0, k), what: f.Substring(k + 2)); })
+                .GroupBy(f => f.what).ToList();
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("Shitakoi UX laws check (docs/LEYES-UX.md)");
+            sb.AppendLine("Different findings: " + groups.Count);
+            foreach (var g in groups)
+                sb.AppendLine("- " + g.Key + " (" + g.Count() + " times, in " + string.Join(", ", g.Select(x => x.where).Distinct().Take(4)) + ")");
+            File.WriteAllText(Path.Combine(ShotsDir, "revision-ux.txt"), sb.ToString());
+            return groups.Count;
+        }
+
         public static void Run(AppState state, Action<string, Action> check, Action<string> log)
         {
             var win = state.Win;

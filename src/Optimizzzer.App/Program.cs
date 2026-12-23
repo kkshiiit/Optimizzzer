@@ -203,6 +203,7 @@ namespace Optimizzzer.App
                             var v = w.CurrentView;
                             if (v == null || v.ActualWidth <= 0 || v.ActualHeight <= 0) throw new Exception(what + " has no size");
                             if (shots) SelfTestTools.Screenshot(w, theme + "-" + lang + "-" + what.Replace(' ', '-'));
+                            if (shots) SelfTestTools.UxCheck(w, theme + " " + what);
                         }
                         foreach (var p in w.Pages)
                         {
@@ -250,6 +251,14 @@ namespace Optimizzzer.App
                         w.Close();
                     });
                 }
+
+            // Shitakoi UX laws (docs/LEYES-UX.md): the findings gathered on every screen above.
+            Check("UX laws (every screen, both themes)", () =>
+            {
+                var n = SelfTestTools.UxReport();
+                log.AppendLine(File.ReadAllText(Path.Combine(SelfTestTools.ShotsDir, "revision-ux.txt")));
+                if (n > 0) throw new Exception(n + " different UX findings (see revision-ux.txt)");
+            });
 
             // Small screens: the level sheet's Apply button must stay inside the window, with the full list open.
             Check("responsive sizes", () =>
