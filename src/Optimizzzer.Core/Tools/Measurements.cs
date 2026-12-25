@@ -168,23 +168,29 @@ namespace Optimizzzer.Core.Tools
                 Before = before == null ? null : x.Get(before), After = after == null ? null : x.Get(after),
             }).ToList();
 
-        /// <summary>One row per measurement, one column per metric, for spreadsheets. Invariant numbers, local time.</summary>
+        /// <summary>
+        /// One row per measurement, one column per metric, for spreadsheets, local time.
+        /// Spanish uses ";" and decimal comma so it opens in columns in Excel set to Spanish
+        /// (docs/LEYES-DOCUMENTOS.md); English keeps "," and decimal point.
+        /// </summary>
         public static string ToCsv(IEnumerable<Measurement> all, Lang lang)
         {
             var sb = new System.Text.StringBuilder();
-            string Esc(string v) => v == null ? "" : v.IndexOfAny(new[] { ',', '"', '\n' }) >= 0 ? "\"" + v.Replace("\"", "\"\"") + "\"" : v;
-            sb.Append(lang == Lang.Es ? "Fecha,Etiqueta" : "Date,Label");
-            foreach (var x in Metrics) sb.Append(',').Append(Esc(x.Name[lang] + (x.Unit.Length > 0 ? " (" + x.Unit + ")" : "")));
+            char sep = lang == Lang.Es ? ';' : ',';
+            var num = lang == Lang.Es ? new System.Globalization.CultureInfo("es-ES") : System.Globalization.CultureInfo.InvariantCulture;
+            string Esc(string v) => v == null ? "" : v.IndexOfAny(new[] { ',', ';', '"', '\n' }) >= 0 ? "\"" + v.Replace("\"", "\"\"") + "\"" : v;
+            sb.Append(lang == Lang.Es ? "Fecha;Etiqueta" : "Date,Label");
+            foreach (var x in Metrics) sb.Append(sep).Append(Esc(x.Name[lang] + (x.Unit.Length > 0 ? " (" + x.Unit + ")" : "")));
             sb.Append("\r\n");
             foreach (var m in all)
             {
                 var when = DateTime.TryParse(m.TakenUtc, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out var d)
                     ? d.ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) : m.TakenUtc;
-                sb.Append(Esc(when)).Append(',').Append(Esc(m.Label));
+                sb.Append(Esc(when)).Append(sep).Append(Esc(m.Label));
                 foreach (var x in Metrics)
                 {
                     var v = x.Get(m);
-                    sb.Append(',').Append(v.HasValue ? v.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) : "");
+                    sb.Append(sep).Append(v.HasValue ? v.Value.ToString("0.##", num) : "");
                 }
                 sb.Append("\r\n");
             }
