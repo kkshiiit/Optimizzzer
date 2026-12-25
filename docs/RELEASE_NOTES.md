@@ -1,3 +1,10 @@
+**Novedades en 1.5**
+- Informe HTML más claro: arriba el resumen (aplicados, omitidos, protegidos por Windows y con error), después las mediciones con una columna Cambio, los números alineados a la derecha y una hoja A4 lista para imprimir.
+- Los ajustes que Windows protege se cuentan aparte y ya no aparecen como errores en el informe.
+- El CSV de mediciones se abre bien en Excel en español: columnas separadas por punto y coma y decimales con coma.
+- Cada pantalla pasa una revisión automática de las leyes de UX de Shitakoi: botones de al menos 32 px, nada fuera de la ventana y nombres para el Narrador. Los botones Más información, Ver más y Buscar en internet son más fáciles de tocar.
+- Ícono y presentación de la familia Shitakoi.
+
 **Novedades en 1.4.1**
 - Dos ajustes nuevos en Energía, fuera de los niveles (solo desde Personalizar): **No apagar la pantalla mientras está enchufado** y **No suspender mientras está enchufado**. Con batería no cambia nada, y cada uno guarda tu tiempo anterior para deshacerlo.
 - Versión PowerShell: el texto largo pasa de línea entre palabras, las fichas de programas, servicios y tareas ya no se borran al abrir su menú, la búsqueda sin resultados lo avisa y es más rápida en listas largas, y las mediciones de procesos e hilos van sin decimales.
