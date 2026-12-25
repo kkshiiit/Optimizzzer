@@ -199,7 +199,7 @@ namespace Optimizzzer.App.Shell
             t.TextTrimming = TextTrimming.WordEllipsis;
             t.ToolTip = text;
             var more = Button(Loc.S("Ver más", "Show more"), "SubtleButton", null);
-            more.MinHeight = 28;
+            more.MinHeight = 32;
             more.Padding = new Thickness(0);
             more.FontSize = size;
             more.HorizontalAlignment = HorizontalAlignment.Left;
@@ -383,7 +383,7 @@ namespace Optimizzzer.App.Shell
                 body.Children.Add(tb);
             }
             var more = Button(Loc.S("Más información", "More information"), "SubtleButton", null, Icons.ChevronDown);
-            more.MinHeight = 28;
+            more.MinHeight = 32;
             more.Padding = new Thickness(0);
             more.FontSize = 12;
             more.HorizontalAlignment = HorizontalAlignment.Left;

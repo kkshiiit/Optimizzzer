@@ -11,7 +11,6 @@
 [![Downloads](https://img.shields.io/github/downloads/kkshiiit/Optimizzzer/total?style=flat-square&color=1b1b1b)](https://github.com/kkshiiit/Optimizzzer/releases)
 [![Tests](https://img.shields.io/github/actions/workflow/status/kkshiiit/Optimizzzer/build.yml?branch=main&label=tests&style=flat-square)](https://github.com/kkshiiit/Optimizzzer/actions/workflows/build.yml)
 [![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#get-started)
-[![MIT license](https://img.shields.io/github/license/kkshiiit/Optimizzzer?style=flat-square&color=5c564d)](LICENSE)
 
 <a href="README.md">Español</a> · <b>English</b>
 
@@ -19,8 +18,6 @@
 Before it changes anything it tells you what changes and what you lose, and every change undoes in one click. A single `.exe` of about 500 KB that installs nothing.
 
 <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe"><img src="https://img.shields.io/badge/Download-Optimizzzer.exe-d7263d?style=for-the-badge&logo=windows&logoColor=white" alt="Download Optimizzzer.exe" height="44"></a>
-&nbsp;
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Buy_me_a_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Buy me a cafecito" height="44"></a>
 
 </div>
 

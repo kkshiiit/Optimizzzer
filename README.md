@@ -11,7 +11,6 @@
 [![Descargas](https://img.shields.io/github/downloads/kkshiiit/Optimizzzer/total?label=descargas&style=flat-square&color=1b1b1b)](https://github.com/kkshiiit/Optimizzzer/releases)
 [![Pruebas](https://img.shields.io/github/actions/workflow/status/kkshiiit/Optimizzzer/build.yml?branch=main&label=pruebas&style=flat-square)](https://github.com/kkshiiit/Optimizzzer/actions/workflows/build.yml)
 [![Windows 10 y 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows&logoColor=white)](#instalar)
-[![Licencia MIT](https://img.shields.io/github/license/kkshiiit/Optimizzzer?label=licencia&style=flat-square&color=5c564d)](LICENSE)
 
 <b>Español</b> · <a href="README.en.md">English</a>
 
@@ -19,8 +18,6 @@
 Antes de tocar nada te dice qué cambia y qué perdés, y cada cambio se deshace con un clic. Un solo `.exe` de unos 500 KB que no se instala.
 
 <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe"><img src="https://img.shields.io/badge/Descargar-Optimizzzer.exe-d7263d?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar Optimizzzer.exe" height="44"></a>
-&nbsp;
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Invitar_un_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Invitar un cafecito" height="44"></a>
 
 </div>
 
@@ -196,6 +193,8 @@ site/                     Página y arranque de una línea (GitHub Pages)
 scripts/                  Scripts de "Bajo tu responsabilidad" en español e inglés
 docs/                     Notas de versión, exclusiones, aviso de responsabilidad e imágenes
 ```
+
+Todo cambio que se ve sigue las [leyes de UX de Shitakoi](docs/LEYES-UX.md). La autoprueba (`Optimizzzer.exe -SelfTest`, también en GitHub Actions) revisa cada pantalla en claro y oscuro: que todo lo que se hace clic mida 32 px o más, que nada se salga de la ventana y que los botones de solo ícono tengan nombre para el Narrador. Deja `revision-ux.txt` junto a las capturas y falla si algo no cumple.
 
 ### Compilar
 

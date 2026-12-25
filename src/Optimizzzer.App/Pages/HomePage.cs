@@ -94,7 +94,7 @@ namespace Optimizzzer.App.Pages
                     {
                         var b = Ui.Subtle(actionText, noteAction);
                         b.SetResourceReference(Control.ForegroundProperty, "AccentText");
-                        b.HorizontalAlignment = HorizontalAlignment.Left; b.Padding = new Thickness(0); b.MinHeight = 28;
+                        b.HorizontalAlignment = HorizontalAlignment.Left; b.Padding = new Thickness(0); b.MinHeight = 32;
                         stack.Children.Add(b);
                     }
                 }
