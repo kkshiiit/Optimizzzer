@@ -4,6 +4,8 @@ Esta guía es **ley** para todas las apps de Shitakoi, sus repositorios en GitHu
 
 Versión: 1 (23 de diciembre de 2026). La copia madre vive en la carpeta del proyecto `shitakoi/guia-ux/LEYES-UX.md`. Cada repo tiene una copia igual en `docs/LEYES-UX.md`. Si se cambia una, se cambian todas.
 
+Para todo lo que la app **exporta o comparte** (PDF, Excel, imágenes, texto para WhatsApp) vale además la guía hermana `LEYES-DOCUMENTOS.md`.
+
 ---
 
 ## Cómo se usa (el repaso)
@@ -85,7 +87,7 @@ La gente recuerda mejor lo que dejó sin terminar. Usalo para ayudar, no para mo
 Cuanto más ve la gente algo, más le gusta y más confía. Por eso la familia se repite a propósito.
 - **Dónde:** íconos, colores, letras, nombres, sello, textos, README, web.
 - **Lista de chequeo:**
-  - [ ] Todas las apps usan la **paleta de la familia**: papel `#F7F1E5` / `#151312`, tinta `#1B1B1B` / `#F3ECE0`, sello `#D7263D` / `#E63946`.
+  - [ ] Todas las apps usan la **paleta de la familia**: papel `#F7F1E5` / `#151312`, tinta `#1B1B1B` / `#F3ECE0`, sello `#D7263D` / `#E63946` (botones llenos, íconos, sello y textos de 24 px o más) y **rojo para texto chico** `#B81D33` / `#FF616D` (el del sello no llega a 4,5 a 1 sobre el papel).
   - [ ] El **sello hanko** rojo aparece igual en el ícono, la bienvenida o el «Acerca de» de cada app.
   - [ ] La misma cosa se llama **igual en todas las apps**. Las palabras de la familia son: **Ajustes** (no «Configuración» ni «Opciones»), **Borrar** (no «Eliminar»), **Tema** con **Auto / Claro / Oscuro**, **Listo** para cerrar una hoja, **Cancelar**, **Deshacer**, **Guardar**, **Acerca de**. En vez de «Aceptar» u «OK», el verbo de lo que pasa.
   - [ ] Los cambios grandes de diseño se hacen **de a poco**: lo que la gente ya conoce no cambia de lugar sin motivo.

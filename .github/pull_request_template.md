@@ -19,6 +19,20 @@ Si cambia algo que se ve (pantallas, textos, README o la web), marcá cada casil
 - [ ] **Calidad:** contraste suficiente, nada cortado ni fuera de pantalla, estados vacío/cargando/error, nombres para TalkBack.
 - [ ] **Repaso:** después del último cambio hice una vuelta completa por todas las pantallas y no encontré nada.
 
+## Leyes de documentos (docs/LEYES-DOCUMENTOS.md)
+
+Si cambia algo que la app exporta o comparte, mirá las muestras como imagen y marcá:
+
+- [ ] **Jerarquía:** qué es, de quién y de cuándo arriba; el número importante destacado una sola vez.
+- [ ] **Grilla:** todo alineado; números a la derecha con los mismos decimales; celdas vacías con «-».
+- [ ] **Legible:** PDF de 9 a 11 pt (mínimo 7,5 en el pie); imagen de 28 px o más; contraste 4,5 a 1.
+- [ ] **Tablas y gráficos:** encabezado repetido en cada página, total separado, gráficos simples desde cero y con su valor escrito.
+- [ ] **Formato:** `$ 70.000,50`, `25/12/2026`, unidades al lado del número, nombre de archivo claro.
+- [ ] **PDF:** A4, metadatos (título, idioma), «Página X de N», nada partido entre páginas.
+- [ ] **Excel:** hoja Resumen, encabezado congelado, fórmulas en los totales, tipos de verdad, se imprime a lo ancho.
+- [ ] **Imagen y texto:** 1080 px de ancho; texto con renglón vacío entre ítems y sin emojis.
+- [ ] **Repaso:** después del último cambio miré todas las muestras y no encontré nada.
+
 ## Capturas
 
 <!-- Antes y después de lo que cambió. -->
