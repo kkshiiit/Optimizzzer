@@ -55,6 +55,18 @@ namespace Optimizzzer.Tests
         }
 
         [Fact]
+        public void Summary_counts_blocked_apart_from_failed()
+        {
+            var sys = new FakeSystem().WithDefaults(TweakCatalog.All);
+            var engine = new TweakEngine(sys.Context, new MemoryJournalStore());
+            var session = engine.Apply(TweakCatalog.All.Take(3).ToList(), new ApplyOptions());
+            session.Entries[0].Result = EntryResult.Blocked.ToString();
+            var html = HtmlReport.Build(Lang.Es, sys.Info, session, TweakCatalog.All.ToList(), null, null, DateTime.Now);
+            Assert.Contains("<b>1</b> protegidos por Windows", html);
+            Assert.Contains("<b>0</b> con error", html);
+        }
+
+        [Fact]
         public void Csv_opens_in_spanish_excel()
         {
             var a = new Measurement { TakenUtc = "2026-12-25T10:00:00Z", Label = "antes", BootMs = 35200, MemoryUsedMb = 4000 };

@@ -41,9 +41,11 @@ namespace Optimizzzer.Core.Tools
                 // Lo importante primero: cuántos cambios se aplicaron, cuántos ya estaban y cuántos fallaron.
                 int applied = session.Entries.Count(e => e.ResultKind == EntryResult.Applied);
                 int skipped = session.Entries.Count(e => e.ResultKind == EntryResult.Skipped);
-                int failed = session.Entries.Count - applied - skipped;
+                int failed = session.Entries.Count(e => e.ResultKind == EntryResult.Failed);
+                int blocked = session.Entries.Count(e => e.ResultKind == EntryResult.Blocked);
                 sb.Append("<p class=\"summary\"><span><b>").Append(applied).Append("</b> ").Append(T("aplicados", "applied")).Append("</span>")
                   .Append("<span><b>").Append(skipped).Append("</b> ").Append(T("ya estaban", "already applied")).Append("</span>")
+                  .Append(blocked > 0 ? "<span class=\"mod\"><b>" + blocked + "</b> " + T("protegidos por Windows", "protected by Windows") + "</span>" : "")
                   .Append("<span class=\"").Append(failed > 0 ? "adv" : "muted").Append("\"><b>").Append(failed).Append("</b> ").Append(T("con error", "failed")).Append("</span></p>");
             }
             sb.Append("</header>");
@@ -80,6 +82,7 @@ namespace Optimizzzer.Core.Tools
                     {
                         case EntryResult.Applied: result = "<span class=\"ok\">" + T("Aplicado", "Applied") + "</span>"; break;
                         case EntryResult.Skipped: result = "<span class=\"muted\">" + T("Ya estaba aplicado", "Already applied") + "</span>"; break;
+                        case EntryResult.Blocked: result = "<span class=\"mod\">" + T("Windows lo protege en este equipo; no se cambió nada", "Windows protects it on this PC; nothing was changed") + "</span>"; break;
                         default: result = "<span class=\"adv\">" + T("Error, revertido: ", "Failed, rolled back: ") + H(e.Error) + "</span>"; break;
                     }
                     var details = string.Join("<br>", e.Actions.Select(a => "<code>" + H(t != null && a.Index < t.Actions.Count ? t.Actions[a.Index].Describe(lang) : a.Description) + "</code>"));
