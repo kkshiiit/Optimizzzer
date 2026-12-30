@@ -108,6 +108,8 @@ Release notes are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) (Spanish).
 
 The tweaks were reimplemented from Microsoft documentation and from the work of [hellzerg/optimizer](https://github.com/hellzerg/optimizer), [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil), [itsfatduck/optimizerDuck](https://github.com/itsfatduck/optimizerDuck), [churupitaromario-ops/system-tweaks-wintoys](https://github.com/churupitaromario-ops/system-tweaks-wintoys) and [nokaraempire/nokara-system-manager](https://github.com/nokaraempire/nokara-system-manager), without copying their code.
 
+Titles use [Shippori Mincho B1](https://github.com/fontdasu/ShipporiMincho), under the [SIL OFL 1.1](src/Optimizzzer.App/Resources/titles-OFL.txt) license.
+
 MIT license, see [LICENSE](LICENSE). Use at your own risk.
 
 ## Support

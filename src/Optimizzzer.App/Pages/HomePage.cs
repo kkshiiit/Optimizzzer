@@ -112,8 +112,9 @@ namespace Optimizzzer.App.Pages
                 foreach (var g in hw.Gpus)
                     Tile(Icons.Gaming, Loc.S("Gráfica", "Graphics"), g.Name, g.MemoryBytes > 0 ? Gb(g.MemoryBytes) + Loc.S(" de memoria propia", " of its own memory") : null);
             else Tile(Icons.Gaming, Loc.S("Gráfica", "Graphics"), string.Join(", ", info.Gpus), null);
-            Tile(Icons.Memory, Loc.S("Memoria RAM", "Memory (RAM)"), Gb(hw?.RamBytes) ?? (info.TotalMemoryMb > 0 ? Loc.N(info.TotalMemoryMb / 1024.0, "N0") + " GB" : null),
-                hw == null ? null : string.Join(" · ", new[] { hw.RamMhz > 0 ? hw.RamMhz + " MHz" : null, hw.RamModules > 0 ? hw.RamModules + Loc.S(" módulos", " modules") : null }.Where(x => x != null)),
+            // Windows reports less than what is installed (the graphics chip keeps a part), so wait for the real size.
+            Tile(Icons.Memory, Loc.S("Memoria RAM", "Memory (RAM)"), hw == null ? Loc.S("Leyendo…", "Reading…") : Gb(hw.RamBytes) ?? (info.TotalMemoryMb > 0 ? Loc.N(info.TotalMemoryMb / 1024.0, "N0") + " GB" : null),
+                hw == null ? null : string.Join(" · ", new[] { hw.RamMhz > 0 ? hw.RamMhz + " MHz" : null, hw.RamModules > 0 ? Loc.Count(hw.RamModules, "módulo", "módulos", "module", "modules") : null }.Where(x => x != null)),
                 hw?.RamModules == 1 ? Loc.S("Un solo módulo: con dos iguales la memoria trabaja en doble canal y rinde más en juegos.", "A single module: with two matching ones memory runs in dual channel and games perform better.") : null);
             if (hw != null)
                 foreach (var d in hw.Disks)
@@ -173,7 +174,7 @@ namespace Optimizzzer.App.Pages
                 {
                     bool longUp = h.UptimeDays > 7;
                     Line(longUp ? Icons.Warning : Icons.CheckCircle, longUp ? "Moderate" : "Success",
-                        Loc.S("Sin reiniciar desde hace ", "Not restarted for ") + (h.UptimeDays < 1 ? Loc.S("menos de un día", "less than a day") : Loc.N(Math.Floor(h.UptimeDays.Value), "N0") + Loc.S(" días", " days"))
+                        Loc.S("Sin reiniciar desde hace ", "Not restarted for ") + (h.UptimeDays < 1 ? Loc.S("menos de un día", "less than a day") : Loc.Count((int)h.UptimeDays.Value, "día", "días", "day", "days"))
                         + (longUp ? Loc.S(". Reiniciar aplica actualizaciones y libera memoria. El apagado normal con Inicio rápido no cuenta como reinicio.", ". Restarting applies updates and frees memory. A normal shutdown with Fast Startup does not count as a restart.") : "."));
                 }
                 if (h.LastRestorePoint.HasValue)
@@ -189,7 +190,7 @@ namespace Optimizzzer.App.Pages
                 if (h.TempBytes.HasValue && h.TempBytes > 1024L * 1024 * 1024)
                     Line(Icons.Info, "FgMuted", Loc.S("Archivos temporales: ", "Temporary files: ") + Loc.Size(h.TempBytes.Value) + ".", Loc.S("Limpiar", "Clean up"), () => W.Navigate("cleanup"));
                 if (_drift != null && _drift.Count > 0)
-                    Line(Icons.Drift, "Moderate", _drift.Count + Loc.S(" ajustes revertidos por Windows.", " tweaks reverted by Windows."), Loc.S("Revisar", "Review"), () => W.Navigate("drift"));
+                    Line(Icons.Drift, "Moderate", Loc.Count(_drift.Count, "ajuste revertido por Windows.", "ajustes revertidos por Windows.", "tweak reverted by Windows.", "tweaks reverted by Windows."), Loc.S("Revisar", "Review"), () => W.Navigate("drift"));
                 else
                     Line(Icons.CheckCircle, "Success", Loc.S("Ningún ajuste fue revertido por Windows.", "No tweak was reverted by Windows."));
             }
@@ -204,6 +205,12 @@ namespace Optimizzzer.App.Pages
             if (S.Engine == null) return;
             try
             {
+                // First, on its own: the health facts below can take long when the temporary folder is large.
+                if (_hw == null)
+                {
+                    _hw = await Task.Run(() => Optimizzzer.Windows.WinHardware.Read());
+                    W.RefreshCurrentIf(this);
+                }
                 var catalog = S.UndoCatalog();
                 var (last, drift, health) = await Task.Run(() =>
                 {
@@ -211,7 +218,6 @@ namespace Optimizzzer.App.Pages
                         && (catalog.FirstOrDefault(t => t.Id == e.TweakId)?.Reversible ?? true))).LastOrDefault();
                     return (l, S.Engine.FindDrift(catalog), ReadHealth());
                 });
-                if (_hw == null) _hw = await Task.Run(() => Optimizzzer.Windows.WinHardware.Read());
                 bool changed = (last?.Id != _last?.Id) || (drift.Count != (_drift?.Count ?? 0)) || _health == null || _hw != null;
                 _last = last; _drift = drift; _health = health;
                 if (changed) W.RefreshCurrentIf(this);
@@ -239,7 +245,7 @@ namespace Optimizzzer.App.Pages
             {
                 int n = _last.Entries.Count(e => e.ResultKind == EntryResult.Applied && !e.Reverted);
                 body.Children.Add(NoticeBar(Icons.History, "FgMuted",
-                    Loc.S("Última optimización: ", "Last optimization: ") + _last.Started.ToLocalTime().ToString("g") + " · " + n + Loc.S(" cambios activos", " active changes"),
+                    Loc.S("Última optimización: ", "Last optimization: ") + _last.Started.ToLocalTime().ToString("g") + " · " + Loc.Count(n, "cambio activo", "cambios activos", "active change", "active changes"),
                     Loc.S("Deshacer", "Undo"), UndoLast));
             }
 
@@ -292,8 +298,8 @@ namespace Optimizzzer.App.Pages
                 var r = await Task.Run(() => S.Engine.UndoSession(last.Id, S.UndoCatalog()));
                 await S.RescanAsync();
                 if (r.Failed.Count > 0)
-                    W.Toast(ToastKind.Error, r.Failed.Count + Loc.S(" cambios no se pudieron deshacer. Siguen en Historial para reintentarlo.", " changes could not be undone. They stay in History to retry."), Loc.S("Abrir Historial", "Open History"), () => W.Navigate("history"));
-                else W.Toast(ToastKind.Success, r.Reverted.Count + Loc.S(" cambios deshechos.", " changes undone."));
+                    W.Toast(ToastKind.Error, Loc.Count(r.Failed.Count, "cambio no se pudo deshacer. Sigue en Historial para reintentarlo.", "cambios no se pudieron deshacer. Siguen en Historial para reintentarlo.", "change could not be undone. It stays in History to retry.", "changes could not be undone. They stay in History to retry."), Loc.S("Abrir Historial", "Open History"), () => W.Navigate("history"));
+                else W.Toast(ToastKind.Success, Loc.Count(r.Reverted.Count, "cambio deshecho.", "cambios deshechos.", "change undone.", "changes undone."));
                 _last = null;
                 W.InvalidateScanViews();
                 _ = LoadExtrasAsync();

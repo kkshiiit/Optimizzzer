@@ -62,7 +62,7 @@ namespace Optimizzzer.App.Pages
             clean.Checked += (_, __) => { S.CleanOnExit = true; S.SaveSettings(); };
             clean.Unchecked += (_, __) => { S.CleanOnExit = false; S.SaveSettings(); };
 
-            var wipe = Ui.Secondary(Loc.S("Borrar todos los datos de Optimizzzer", "Delete all Optimizzzer data"), async () =>
+            var wipe = Ui.Danger(Loc.S("Borrar todos los datos de Optimizzzer", "Delete all Optimizzzer data"), async () =>
             {
                 var undo = Optimizzzer.Windows.DataTraces.HasUndo(S.Win);
                 if (!await W.Confirm(Loc.S("¿Borrar todos los datos?", "Delete all data?"),
@@ -73,7 +73,6 @@ namespace Optimizzzer.App.Pages
                 S.DataDeleted = true;
                 W.Close();
             }, Icons.Cleanup);
-            wipe.SetResourceReference(Control.ForegroundProperty, "Advanced");
 
             var box = Ui.Stack(12, Ui.H3(Loc.S("Datos y rastros", "Data and traces")),
                 Ui.Muted(Loc.S("Todo lo que Optimizzzer deja está en una sola carpeta, más una tarea solo si programas una medición tras reiniciar. No instala nada ni escribe en otros sitios. Lo marcado con la flecha hace falta para deshacer.",
@@ -97,7 +96,7 @@ namespace Optimizzzer.App.Pages
             AutomationProperties.SetName(swatches, Loc.S("Color de acento", "Accent color"));
             foreach (var (a, label) in new[]
             {
-                (AccentChoice.System, Loc.S("El de Windows", "Windows accent")), (AccentChoice.Blue, Loc.S("Azul", "Blue")),
+                (AccentChoice.Shitakoi, "Shitakoi"), (AccentChoice.Windows, Loc.S("El de Windows", "Windows accent")), (AccentChoice.Blue, Loc.S("Azul", "Blue")),
                 (AccentChoice.Green, Loc.S("Verde", "Green")), (AccentChoice.Violet, Loc.S("Violeta", "Violet")), (AccentChoice.Orange, Loc.S("Naranja", "Orange")),
             })
             {
@@ -143,6 +142,7 @@ namespace Optimizzzer.App.Pages
                 Setting(Loc.S("Recorrido de bienvenida", "Welcome tour"), Loc.S("Tres pasos que explican cómo funciona.", "Three steps that explain how it works."), tour),
                 Setting(Loc.S("Datos de Optimizzzer", "Optimizzzer data"), Loc.S("Historial para deshacer, mediciones y estos ajustes, en ", "Undo history, measurements and these settings, in ") + S.Win.DataDir, data),
                 DataSection(),
+                Ui.Muted(Loc.S("Una app de Shitakoi", "A Shitakoi app"), 12),
                 Ui.Muted("Optimizzzer " + version.Major + "." + version.Minor + "." + version.Build + " · MIT", 12));
             return Frame(null, body);
         }

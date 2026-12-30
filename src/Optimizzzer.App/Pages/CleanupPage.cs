@@ -103,13 +103,13 @@ namespace Optimizzzer.App.Pages
                 list.Children.Add(Row(cb, content, sizeText));
             }
 
-            go = Ui.Primary("", async () =>
+            go = Ui.Danger("", async () =>
             {
                 var chosen = CleanupCatalog.All.Where(t => _selected.Contains(t.Id)).ToList();
                 if (chosen.Any(t => t.Kind == CleanupKind.RecycleBin || t.Kind == CleanupKind.ComponentStore) &&
                     !await W.Confirm(Loc.S("¿Seguir?", "Continue?"),
                         Loc.S("Vaciar la papelera y limpiar componentes de Windows no se puede deshacer.", "Emptying the Recycle Bin and cleaning Windows components cannot be undone."),
-                        Loc.S("Limpiar", "Clean"))) return;
+                        Loc.S("Limpiar", "Clean"), danger: true)) return;
                 _cleaning = true;
                 W.RefreshCurrentIf(this);
                 var results = new List<CleanupResult>();

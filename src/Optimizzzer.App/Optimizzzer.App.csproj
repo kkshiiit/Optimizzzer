@@ -27,6 +27,7 @@
     <Compile Include="..\Optimizzzer.Windows\**\*.cs" Exclude="..\Optimizzzer.Windows\obj\**;..\Optimizzzer.Windows\bin\**" LinkBase="Windows" />
     <EmbeddedResource Include="Resources\Styles.xaml" LogicalName="Optimizzzer.Styles.xaml" />
     <EmbeddedResource Include="Resources\app.ico" LogicalName="Optimizzzer.app.ico" />
+    <EmbeddedResource Update="Resources\Fonts.resx" LogicalName="Optimizzzer.g.resources" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="PresentationCore" />

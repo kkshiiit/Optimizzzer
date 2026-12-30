@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Optimizzzer.App.Shell;
 using Optimizzzer.Core;
@@ -255,7 +256,7 @@ namespace Optimizzzer.App.Pages
             {
                 int n = _profileChoice.HasValue ? Profiles.Select(S.ScanResults, _profileChoice.Value, info).Count() : 0;
                 next.Content = _profileChoice.HasValue
-                    ? Loc.S("Ver y ajustar los ", "Review and adjust the ") + n + Loc.S(" cambios", " changes")
+                    ? Loc.S("Ver y ajustar ", "Review and adjust ") + Loc.Changes(n)
                     : Loc.S("Elegir los cambios uno a uno", "Pick changes one by one");
                 AutomationProperties.SetName(next, next.Content.ToString());
             }
@@ -266,9 +267,9 @@ namespace Optimizzzer.App.Pages
                 var title = Ui.Row(10, Ui.Text(Loc.S(p.Name), 16, true, "Fg", wrap: false),
                     p.Kind == recommended ? Ui.Text(Loc.S("Recomendado", "Recommended"), 12, true, "AccentText", wrap: false) : null);
                 var content = Ui.Stack(4, title, Ui.Muted(Loc.S(p.Description)),
-                    Ui.Muted(count + Loc.S(" cambios para este equipo", " changes for this PC") + (p.Kind == recommended ? " · " + reason : ""), 12));
+                    Ui.Muted(Loc.Changes(count) + Loc.S(" para este equipo", " for this PC") + (p.Kind == recommended ? " · " + reason : ""), 12));
                 var rb = new RadioButton { Content = content, GroupName = "profile", IsChecked = _profileChoice == p.Kind, Margin = new Thickness(0, 0, 0, 16) };
-                AutomationProperties.SetName(rb, Loc.S(p.Name) + ", " + count + Loc.S(" cambios", " changes"));
+                AutomationProperties.SetName(rb, Loc.S(p.Name) + ", " + Loc.Changes(count));
                 rb.Checked += (_, __) => { _profileChoice = p.Kind; _manualChoice = false; Update(); };
                 list.Children.Add(rb);
             }
@@ -429,6 +430,9 @@ namespace Optimizzzer.App.Pages
             more.Margin = new Thickness(8, 0, 0, 0);
             Grid.SetColumn(more, 2);
             toolbar.Children.Add(more);
+            // When the three do not fit (larger text sizes), the filter moves to a second line.
+            toolbar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            toolbar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
             var main = new Grid();
             main.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(MainWindow.Compact ? 56 : 240) });
@@ -445,6 +449,17 @@ namespace Optimizzzer.App.Pages
             right.Children.Add(listScroll);
             Grid.SetColumn(right, 1);
             main.Children.Add(right);
+            main.SizeChanged += (_, __) =>
+            {
+                // The layout slot is the real free width; ActualWidth grows with content that overflows.
+                hideNa.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                more.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                var wrap = 180 + hideNa.DesiredSize.Width - hideNa.Margin.Left + 16 + more.DesiredSize.Width > LayoutInformation.GetLayoutSlot(right).Width;
+                Grid.SetRow(hideNa, wrap ? 1 : 0);
+                Grid.SetColumn(hideNa, wrap ? 0 : 1);
+                Grid.SetColumnSpan(hideNa, wrap ? 3 : 1);
+                hideNa.Margin = new Thickness(wrap ? 0 : 16, wrap ? 8 : 0, 0, 0);
+            };
 
             reviewButton = Ui.Primary("", () => GoTo(Step.Review));
             var left = Ui.Row(16, Ui.Secondary(Loc.S("Atrás", "Back"), () => GoTo(Step.Profile), Icons.Back), countText);
@@ -535,7 +550,7 @@ namespace Optimizzzer.App.Pages
             var restart = tweaks.Select(t => t.Restart).DefaultIfEmpty(RestartKind.None).Max();
 
             var notes = Ui.Stack(8,
-                Ui.Notice(Icons.Info, "AccentText", tweaks.Count + Loc.S(" cambios. Esta es la lista exacta de lo que se va a modificar; todavía no se ha tocado nada.", " changes. This is the exact list of what will be modified; nothing has been touched yet.")),
+                Ui.Notice(Icons.Info, "AccentText", Loc.Changes(tweaks.Count) + Loc.S(". Esta es la lista exacta de lo que se va a modificar; todavía no se ha tocado nada.", ". This is the exact list of what will be modified; nothing has been touched yet.")),
                 moderate + advanced > 0 ? Ui.Notice(Icons.Warning, "Moderate", Loc.S("Incluye ", "Includes ") + RiskCounts(moderate, advanced) + Loc.S(". Lee su inconveniente antes de seguir.", ". Read their downside before continuing.")) : null,
                 permanent > 0 ? Ui.Notice(Icons.Error, "Advanced", (permanent == 1
                     ? Loc.S("1 cambio es una desinstalación y no se puede deshacer desde Optimizzzer.", "1 change is an uninstall and cannot be undone from Optimizzzer.")
@@ -549,7 +564,7 @@ namespace Optimizzzer.App.Pages
             {
                 apply.Content = S.CreateRestorePoint
                     ? Loc.S("Crear punto de restauración y aplicar ", "Create restore point and apply ") + tweaks.Count
-                    : Loc.S("Aplicar ", "Apply ") + tweaks.Count + Loc.S(" cambios", " changes");
+                    : Loc.S("Aplicar ", "Apply ") + Loc.Changes(tweaks.Count);
                 AutomationProperties.SetName(apply, apply.Content.ToString());
             }
             rp.Checked += (_, __) => { S.CreateRestorePoint = true; Label(); };
@@ -697,11 +712,19 @@ namespace Optimizzzer.App.Pages
             var restart = applied.Select(t => t.Restart).DefaultIfEmpty(RestartKind.None).Max();
 
             var summary = Ui.Stack(8,
-                Ui.Notice(Icons.CheckCircle, "Success", ok + Loc.S(" cambios aplicados.", " changes applied.")),
-                skipped > 0 ? Ui.Notice(Icons.Info, "FgMuted", skipped + Loc.S(" ya estaban aplicados.", " were already applied.")) : null,
-                blocked > 0 ? Ui.Notice(Icons.Lock, "Moderate", blocked + Loc.S(" no se aplicaron porque Windows protege ese ajuste en este equipo. No se volverán a ofrecer aquí; puedes cambiarlos desde Configuración de Windows.", " were not applied because Windows protects that setting on this PC. They will not be offered here again; you can change them from Windows Settings.")) : null,
-                notAttempted > 0 ? Ui.Notice(Icons.Stop, "Moderate", notAttempted + Loc.S(" no se aplicaron porque detuviste el proceso. Siguen seleccionados en el paso Selección.", " were not applied because you stopped. They are still selected in the Selection step.")) : null,
-                failed > 0 ? Ui.Notice(Icons.Error, "Advanced", failed + Loc.S(" fallaron y se revirtieron. Mira el detalle en Historial.", " failed and were rolled back. See details in History.")) : null,
+                Ui.Notice(Icons.CheckCircle, "Success", Loc.Count(ok, "cambio aplicado.", "cambios aplicados.", "change applied.", "changes applied.")),
+                skipped > 0 ? Ui.Notice(Icons.Info, "FgMuted", Loc.Count(skipped, "ya estaba aplicado.", "ya estaban aplicados.", "was already applied.", "were already applied.")) : null,
+                blocked > 0 ? Ui.Notice(Icons.Lock, "Moderate", Loc.Count(blocked,
+                    "no se aplicó porque Windows protege ese ajuste en este equipo. No se volverá a ofrecer aquí; puedes cambiarlo desde Configuración de Windows.",
+                    "no se aplicaron porque Windows protege ese ajuste en este equipo. No se volverán a ofrecer aquí; puedes cambiarlos desde Configuración de Windows.",
+                    "was not applied because Windows protects that setting on this PC. It will not be offered here again; you can change it from Windows Settings.",
+                    "were not applied because Windows protects that setting on this PC. They will not be offered here again; you can change them from Windows Settings.")) : null,
+                notAttempted > 0 ? Ui.Notice(Icons.Stop, "Moderate", Loc.Count(notAttempted,
+                    "no se aplicó porque detuviste el proceso. Sigue seleccionado en el paso Selección.",
+                    "no se aplicaron porque detuviste el proceso. Siguen seleccionados en el paso Selección.",
+                    "was not applied because you stopped. It is still selected in the Selection step.",
+                    "were not applied because you stopped. They are still selected in the Selection step.")) : null,
+                failed > 0 ? Ui.Notice(Icons.Error, "Advanced", Loc.Count(failed, "falló y se revirtió. Mira el detalle en Historial.", "fallaron y se revirtieron. Mira el detalle en Historial.", "failed and was rolled back. See details in History.", "failed and were rolled back. See details in History.")) : null,
                 s.RestorePointCreated
                     ? Ui.Notice(Icons.Shield, "Success", Loc.S("Punto de restauración creado.", "Restore point created."))
                     : S.CreateRestorePoint ? Ui.Notice(Icons.Warning, "Moderate", Loc.S("No se pudo crear el punto de restauración: ", "The restore point could not be created: ") + s.RestorePointError + Loc.S(". Los cambios se pueden deshacer igualmente desde Historial.", ". Changes can still be undone from History.")) : null);
@@ -784,8 +807,8 @@ namespace Optimizzzer.App.Pages
             var restart = s.Entries.Where(e => e.ResultKind == EntryResult.Applied)
                 .Select(e => S.Catalog.FirstOrDefault(t => t.Id == e.TweakId)).Where(t => t != null)
                 .Select(t => t.Restart).DefaultIfEmpty(RestartKind.None).Max();
-            if (failed == 0) W.Toast(ToastKind.Success, ok + Loc.S(" cambios aplicados.", " changes applied.") + (restart >= RestartKind.SignOut ? " " + Loc.S("Reinicia para verlos todos.", "Restart to see them all.") : ""));
-            else W.Toast(ToastKind.Error, failed + Loc.S(" cambios fallaron y se revirtieron solos.", " changes failed and were rolled back."), Loc.S("Ver en Historial", "See in History"), () => W.Navigate("history"));
+            if (failed == 0) W.Toast(ToastKind.Success, Loc.Count(ok, "cambio aplicado.", "cambios aplicados.", "change applied.", "changes applied.") + (restart >= RestartKind.SignOut ? " " + (ok == 1 ? Loc.S("Reinicia para verlo.", "Restart to see it.") : Loc.S("Reinicia para verlos todos.", "Restart to see them all.")) : ""));
+            else W.Toast(ToastKind.Error, Loc.Count(failed, "cambio falló y se revirtió solo.", "cambios fallaron y se revirtieron solos.", "change failed and was rolled back.", "changes failed and were rolled back."), Loc.S("Ver en Historial", "See in History"), () => W.Navigate("history"));
         }
 
         private void SaveReport()

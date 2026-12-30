@@ -58,7 +58,7 @@ function Invoke-ApplyList($tweaks, [string]$title) {
     $bad = @($session.entries | Where-Object { $_.result -eq 'Failed' })
     $locked = @($session.entries | Where-Object { $_.result -eq 'Blocked' })
     Write-Host ''
-    if ($ok.Count) { Write-Ok ((L 'Listo: ' 'Done: ') + $ok.Count + (L ' cambios aplicados.' ' changes applied.')) }
+    if ($ok.Count) { Write-Ok ((L 'Listo: ' 'Done: ') + $ok.Count + $(if ($ok.Count -eq 1) { L ' cambio aplicado.' ' change applied.' } else { L ' cambios aplicados.' ' changes applied.' })) }
     foreach ($b in $locked) { Write-Warn ((TX $script:TweakById[$b.tweak].title) + (L ': Windows protege este ajuste; no se cambió nada.' ': Windows protects this setting; nothing was changed.')) }
     foreach ($b in $bad) { Write-Fail ((TX $script:TweakById[$b.tweak].title) + ': ' + $b.error + (L ' (se dejó como estaba)' ' (left as it was)')) }
     if ($bad.Count) { Write-Dim (L '  Lo que falló se puede reintentar más tarde desde Personalizar.' '  What failed can be retried later from Customize.') }
@@ -140,7 +140,7 @@ function Show-LevelDetail($l) {
     }
     if (@($pending | Where-Object { $_.restart -eq 'Reboot' }).Count) { Write-Host ''; Write-Warn (L 'Hará falta reiniciar. Espera a que termine antes de abrir juegos.' 'A restart will be needed. Wait until it finishes before opening games.') }
     Write-Host ''
-    if (-not (Confirm-Action ((L 'Se creará un punto de restauración. ¿Aplicar ' 'A restore point will be created. Apply ') + $pending.Count + (L ' cambios?' ' changes?')))) { return }
+    if (-not (Confirm-Action ((L 'Se creará un punto de restauración. ¿Aplicar ' 'A restore point will be created. Apply ') + $pending.Count + $(if ($pending.Count -eq 1) { L ' cambio?' ' change?' } else { L ' cambios?' ' changes?' })))) { return }
     if ($l.confirm2 -and -not (Confirm-Action (L 'Máximo quita funciones (búsqueda indexada, hibernación). ¿Seguro?' 'Maximum removes features (indexed search, hibernation). Are you sure?'))) { return }
     Invoke-ApplyList $pending ((L 'Nivel ' 'Level ') + (TX $l.name))
     Wait-Key
@@ -170,7 +170,7 @@ function Show-Customize {
             $list = @($script:D.tweaks | Where-Object { $marked.ContainsKey($_.id) })
             Show-Header (L 'Aplicar selección' 'Apply selection')
             foreach ($t in $list) { Write-Line ("  - " + (TX $t.title)) }
-            if (Confirm-Action ((L 'Se creará un punto de restauración. ¿Aplicar ' 'A restore point will be created. Apply ') + $list.Count + (L ' cambios?' ' changes?'))) {
+            if (Confirm-Action ((L 'Se creará un punto de restauración. ¿Aplicar ' 'A restore point will be created. Apply ') + $list.Count + $(if ($list.Count -eq 1) { L ' cambio?' ' change?' } else { L ' cambios?' ' changes?' }))) {
                 Invoke-ApplyList $list (L 'Personalizado' 'Custom'); $marked = @{}; Wait-Key
             }
             continue

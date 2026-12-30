@@ -25,8 +25,10 @@ namespace Optimizzzer.Windows
     public sealed class LeftoverResult
     {
         public Leftover Item { get; set; }
-        public string Error { get; set; }
+        public Text Error { get; set; }
         public bool Ok => Error == null;
+        /// <summary>The user said no in the Windows warning: a choice, not a failure.</summary>
+        public bool Cancelled => ReferenceEquals(Error, WinPrograms.CancelledByUser);
     }
 
     /// <summary>
@@ -161,7 +163,7 @@ namespace Optimizzzer.Windows
                     {
                         case LeftoverKind.Folder:
                         case LeftoverKind.Shortcut:
-                            if (Directory.Exists(item.Path) || File.Exists(item.Path)) ToRecycleBin(item.Path);
+                            if (Directory.Exists(item.Path) || File.Exists(item.Path)) r.Error = ToRecycleBin(item.Path);
                             break;
                         case LeftoverKind.RegistryKey:
                             var file = Path.Combine(_backupDir, DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + Safe(item.Path.Split('\\').Last()) + ".reg");
@@ -181,7 +183,7 @@ namespace Optimizzzer.Windows
                             break;
                     }
                 }
-                catch (Exception ex) { r.Error = ex.Message; }
+                catch (Exception ex) { r.Error = new Text(ex.Message, ex.Message); }
                 results.Add(r);
             }
             return results;
@@ -230,14 +232,21 @@ namespace Optimizzzer.Windows
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
         private static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
 
-        private static void ToRecycleBin(string path)
+        internal static readonly Text CancelledByUser = new Text("cancelaste; no se borró por completo.", "you cancelled; it was not deleted completely.");
+
+        /// <summary>Returns why it could not be moved, or null when it was.</summary>
+        private static Text ToRecycleBin(string path)
         {
             const uint FO_DELETE = 3;
             const ushort FOF_SILENT = 0x4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_NOERRORUI = 0x400;
-            var op = new SHFILEOPSTRUCT { wFunc = FO_DELETE, pFrom = path + "\0\0", fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_ALLOWUNDO | FOF_NOERRORUI };
+            // Without this flag Windows deletes for good, and reports success, whatever does not fit in the Recycle Bin.
+            const ushort FOF_WANTNUKEWARNING = 0x4000;
+            var op = new SHFILEOPSTRUCT { hwnd = Process.GetCurrentProcess().MainWindowHandle, wFunc = FO_DELETE, pFrom = path + "\0\0", fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_ALLOWUNDO | FOF_NOERRORUI | FOF_WANTNUKEWARNING };
             int rc = SHFileOperation(ref op);
-            if (rc != 0 || op.fAnyOperationsAborted) throw new IOException("Could not move to the Recycle Bin (code " + rc + "). A file may be in use: close the program and try again.");
-            if (Directory.Exists(path) || File.Exists(path)) throw new IOException("Still there after moving to the Recycle Bin: a file may be in use.");
+            if (rc == 1223 || (rc == 0 && op.fAnyOperationsAborted)) return CancelledByUser;
+            if (rc != 0) return new Text("no se pudo mover a la Papelera (código " + rc + "). Puede haber un archivo en uso: cierra el programa y vuelve a intentarlo.", "could not be moved to the Recycle Bin (code " + rc + "). A file may be in use: close the program and try again.");
+            if (Directory.Exists(path) || File.Exists(path)) return new Text("sigue ahí después de moverlo a la Papelera: puede haber un archivo en uso.", "still there after moving it to the Recycle Bin: a file may be in use.");
+            return null;
         }
 
         /// <summary>The real machine, for the leftover scanner.</summary>

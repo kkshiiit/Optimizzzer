@@ -266,6 +266,8 @@ Los ajustes se reimplementaron a partir de la documentación de Microsoft y del 
 
 Las reglas de diseño vienen de [antislop](https://github.com/miqdadbadjuber/anti-slop) (MIT). La dirección visual está en [DESIGN.md](DESIGN.md).
 
+Los títulos usan [Shippori Mincho B1](https://github.com/fontdasu/ShipporiMincho), con licencia [SIL OFL 1.1](src/Optimizzzer.App/Resources/titles-OFL.txt).
+
 Licencia MIT: ver [LICENSE](LICENSE). Usalo bajo tu responsabilidad.
 
 ---

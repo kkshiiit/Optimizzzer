@@ -150,10 +150,15 @@ namespace Optimizzzer.App.Pages
                 rb.Checked += (_, __) => { _show = val; W.RefreshCurrentIf(this); };
                 seg.Children.Add(rb);
             }
-            var cb = new CheckBox { Content = Loc.S("Mostrar también los esenciales (bloqueados)", "Also show essential ones (locked)"), IsChecked = _showProtected, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var cb = new CheckBox { Content = Loc.S("Mostrar también los esenciales (bloqueados)", "Also show essential ones (locked)"), IsChecked = _showProtected, MinHeight = 32, VerticalAlignment = VerticalAlignment.Center };
             cb.Checked += (_, __) => { _showProtected = true; Refill(); };
             cb.Unchecked += (_, __) => { _showProtected = false; Refill(); };
-            return _show == Show.Mine ? (FrameworkElement)seg : Ui.Row(0, seg, cb);
+            if (_show == Show.Mine) return seg;
+            // Wraps the checkbox under the tabs when both do not fit (larger text sizes).
+            var both = new WrapPanel();
+            both.Children.Add(seg);
+            both.Children.Add(cb);
+            return both;
         }
 
         protected override Button PrimaryAction()
@@ -202,10 +207,18 @@ namespace Optimizzzer.App.Pages
             var search = Ui.Subtle(Loc.S("Buscar en internet", "Search the web"), () => Launcher.SearchWeb(i.DisplayName + " " + i.Name), Icons.Web, Loc.S("Buscar en internet qué es ", "Search the web for ") + i.DisplayName);
             search.Padding = new Thickness(0); search.MinHeight = 32; search.FontSize = 13; search.HorizontalAlignment = HorizontalAlignment.Left;
             search.SetResourceReference(Control.ForegroundProperty, "AccentText");
+            // Name, state and chips wrap when the larger text sizes leave no room for them in one line.
+            var head = new WrapPanel();
+            foreach (var part in new FrameworkElement[] { Ui.Text(i.DisplayName, 14, true), Ui.Text(i.Running ? Loc.S("En ejecución", "Running") : Loc.S("Detenido", "Stopped"), 12, false, i.Running ? "Success" : "FgMuted", wrap: false),
+                _mine.ContainsKey(i.Name) ? Ui.Chip(Icons.History, Loc.S("Cambiado por ti", "Changed by you"), "AccentText") : null,
+                i.IsThirdParty ? Ui.Chip(Icons.Apps, Loc.S("De otro programa", "From another program")) : null })
+            {
+                if (part == null) continue;
+                part.Margin = new Thickness(part.Margin.Left, part.Margin.Top, 10, part.Margin.Bottom);
+                head.Children.Add(part);
+            }
             var info = Ui.Stack(4,
-                Ui.Row(10, Ui.Text(i.DisplayName, 14, true), Ui.Text(i.Running ? Loc.S("En ejecución", "Running") : Loc.S("Detenido", "Stopped"), 12, false, i.Running ? "Success" : "FgMuted", wrap: false),
-                    _mine.ContainsKey(i.Name) ? Ui.Chip(Icons.History, Loc.S("Cambiado por ti", "Changed by you"), "AccentText") : null,
-                    i.IsThirdParty ? Ui.Chip(Icons.Apps, Loc.S("De otro programa", "From another program")) : null),
+                head,
                 levelChip,
                 advice,
                 Ui.Clamped(i.Name + (string.IsNullOrEmpty(i.Description) ? "" : " · " + i.Description)),
@@ -501,7 +514,7 @@ namespace Optimizzzer.App.Pages
         protected override Button PrimaryAction()
         {
             if (_tab == Tab.Store) return null;
-            _primary = Ui.Primary("", () => _ = UninstallSelectedAsync(), Icons.Cleanup);
+            _primary = Ui.Danger("", () => _ = UninstallSelectedAsync(), Icons.Cleanup);
             UpdatePrimary();
             return _primary;
         }
@@ -581,7 +594,7 @@ namespace Optimizzzer.App.Pages
             Add(Ui.Secondary(Loc.S("Buscar en internet qué es", "Search the web"), () => Launcher.SearchWeb(p.Name), Icons.Web));
             if (!string.IsNullOrWhiteSpace(p.InstallLocation) && System.IO.Directory.Exists(p.InstallLocation))
                 Add(Ui.Secondary(Loc.S("Abrir carpeta", "Open folder"), () => Launcher.Open(p.InstallLocation), Icons.Folder));
-            Add(Ui.Primary(Loc.S("Desinstalar", "Uninstall"), () => { W.CloseOverlay(); _selected.Clear(); _selected.Add(p.Key); _ = UninstallSelectedAsync(); }, Icons.Cleanup));
+            Add(Ui.Danger(Loc.S("Desinstalar", "Uninstall"), () => { W.CloseOverlay(); _selected.Clear(); _selected.Add(p.Key); _ = UninstallSelectedAsync(); }, Icons.Cleanup));
             var head = Ui.Row(12, new Image { Source = ProgramIcons.Get(p), Width = 32, Height = 32 }, Ui.H2(p.Name));
             W.ShowOverlay(MainWindow.Sheet(head, kv, buttons), W.CloseOverlay, 620);
         }
@@ -597,7 +610,7 @@ namespace Optimizzzer.App.Pages
             }
             else
             {
-                var b = Ui.Secondary(Loc.S("Quitar", "Remove"), null, Icons.Cleanup);
+                var b = Ui.Danger(Loc.S("Quitar", "Remove"), null, Icons.Cleanup);
                 AutomationProperties.SetName(b, Loc.S("Quitar ", "Remove ") + i.Name);
                 b.Click += async (_, __) =>
                 {
@@ -643,10 +656,7 @@ namespace Optimizzzer.App.Pages
                 "Desinstalar no se puede deshacer desde aquí: para recuperarlo hay que volver a instalarlo. Los restos que borres después van a la Papelera y las claves del registro se guardan en un archivo .reg.",
                 "Uninstalling cannot be undone from here: to get it back you install it again. Leftovers you delete afterwards go to the Recycle Bin, and registry keys are saved to a .reg file."));
             var tcs = new TaskCompletionSource<bool>();
-            var go = Ui.Primary(chosen.Count == 1 ? Loc.S("Desinstalar 1 programa", "Uninstall 1 program") : Loc.S("Desinstalar ", "Uninstall ") + chosen.Count + Loc.S(" programas", " programs"), () => { W.CloseOverlay(); tcs.TrySetResult(true); }, Icons.Cleanup);
-            go.SetResourceReference(Control.BackgroundProperty, "Advanced");
-            go.SetResourceReference(Control.BorderBrushProperty, "Advanced");
-            go.SetResourceReference(Control.ForegroundProperty, "Surface");
+            var go = Ui.Danger(chosen.Count == 1 ? Loc.S("Desinstalar 1 programa", "Uninstall 1 program") : Loc.S("Desinstalar ", "Uninstall ") + chosen.Count + Loc.S(" programas", " programs"), () => { W.CloseOverlay(); tcs.TrySetResult(true); }, Icons.Cleanup);
             var cancel = Ui.Secondary(Loc.S("Cancelar", "Cancel"), () => { W.CloseOverlay(); tcs.TrySetResult(false); });
             var buttons = Ui.Row(8, cancel, go);
             buttons.HorizontalAlignment = HorizontalAlignment.Right;
@@ -697,20 +707,18 @@ namespace Optimizzzer.App.Pages
             foreach (var p in removed) _selected.Remove(p.Key);
 
             long freed = 0;
-            if (leftovers.Count > 0) freed = await CleanLeftoversAsync(leftovers);
+            var notDeleted = new List<LeftoverResult>();
+            if (leftovers.Count > 0) (freed, notDeleted) = await CleanLeftoversAsync(leftovers);
 
             if (removed.Count > 0)
                 W.Toast(ToastKind.Success, (removed.Count == 1 ? Loc.S("1 programa desinstalado", "1 program uninstalled") : removed.Count + Loc.S(" programas desinstalados", " programs uninstalled"))
                     + (freed > 0 ? Loc.S(". Restos borrados: ", ". Leftovers removed: ") + Loc.Size(freed) : "") + ".");
-            if (failed.Count > 0)
-                W.ShowError(string.Join("\n", failed.Select(f => f.P.Name + ": " + f.Why)),
-                    Loc.S("Estos programas siguen instalados. Prueba de nuevo, o desinstálalos desde Configuración > Aplicaciones o desde su lanzador.",
-                        "These programs are still installed. Try again, or uninstall them from Settings > Apps or from their launcher."));
             _ = ReloadAsync();
+            await ShowNoticesAsync(notDeleted, failed.Select(f => f.P.Name + ": " + f.Why).ToList());
         }
 
         /// <summary>Shows what was found, High confidence ticked and Medium unticked with the reason, then deletes the ticked ones.</summary>
-        private async Task<long> CleanLeftoversAsync(List<(InstalledProgram P, Leftover L)> items)
+        private async Task<(long Freed, List<LeftoverResult> NotDeleted)> CleanLeftoversAsync(List<(InstalledProgram P, Leftover L)> items)
         {
             var ticked = new HashSet<Leftover>(items.Where(x => x.L.Confidence == Confidence.High).Select(x => x.L));
             var body = new StackPanel();
@@ -718,7 +726,7 @@ namespace Optimizzzer.App.Pages
             void Update()
             {
                 long size = ticked.Sum(l => l.SizeBytes);
-                go.Content = Loc.S("Borrar ", "Delete ") + ticked.Count + Loc.S(" restos", " leftovers") + (size > 0 ? " (" + Loc.Size(size) + ")" : "") + Loc.S(" a la Papelera", " to the Recycle Bin");
+                go.Content = Loc.S("Borrar ", "Delete ") + Loc.Count(ticked.Count, "resto", "restos", "leftover", "leftovers") + (size > 0 ? " (" + Loc.Size(size) + ")" : "") + Loc.S(" a la Papelera", " to the Recycle Bin");
                 go.IsEnabled = ticked.Count > 0;
             }
             foreach (var group in items.GroupBy(x => x.P))
@@ -754,21 +762,38 @@ namespace Optimizzzer.App.Pages
                 }
             }
             var tcs = new TaskCompletionSource<bool>();
-            go = Ui.Primary("", () => { W.CloseOverlay(); tcs.TrySetResult(true); }, Icons.Cleanup);
+            go = Ui.Danger("", () => { W.CloseOverlay(); tcs.TrySetResult(true); }, Icons.Cleanup);
             var skip = Ui.Secondary(Loc.S("Dejarlos", "Keep them"), () => { W.CloseOverlay(); tcs.TrySetResult(false); });
             Update();
             var buttons = Ui.Row(8, skip, go);
             buttons.HorizontalAlignment = HorizontalAlignment.Right;
             var intro = Ui.Muted(Loc.S("Esto quedó después de desinstalar. Las carpetas van a la Papelera; las claves del registro se guardan antes en ", "This was left after uninstalling. Folders go to the Recycle Bin; registry keys are saved first to ") + S.Win.Programs.BackupFolder + ".", 12);
             W.ShowOverlay(MainWindow.Sheet(Ui.Stack(4, Ui.H2(Loc.S("Restos encontrados", "Leftovers found")), intro), body, buttons), () => { W.CloseOverlay(); tcs.TrySetResult(false); }, 720);
-            if (!await tcs.Task) return 0;
+            if (!await tcs.Task) return (0, new List<LeftoverResult>());
 
             var results = await Task.Run(() => S.Win.Programs.Delete(ticked.ToList()));
             var bad = results.Where(r => !r.Ok).ToList();
-            if (bad.Count > 0)
-                W.ShowError(string.Join("\n", bad.Select(r => r.Item.Path + ": " + r.Error)),
-                    Loc.S("Algunos restos no se pudieron borrar, normalmente porque un archivo está en uso. Reinicia y vuelve a intentarlo.", "Some leftovers could not be deleted, usually because a file is in use. Restart and try again."));
-            return results.Where(r => r.Ok).Sum(r => r.Item.SizeBytes);
+            return (results.Where(r => r.Ok).Sum(r => r.Item.SizeBytes), bad);
+        }
+
+        /// <summary>One notice after the other, so the second never replaces the first. Also used by -SelfTest.</summary>
+        internal async Task ShowNoticesAsync(List<LeftoverResult> notDeleted, List<string> stillInstalled)
+        {
+            if (notDeleted.Count > 0) await ShowNotDeleted(notDeleted);
+            if (stillInstalled.Count > 0)
+                await W.ShowErrorAsync(string.Join("\n", stillInstalled),
+                    Loc.S("Estos programas siguen instalados. Prueba de nuevo, o desinstálalos desde Configuración > Aplicaciones o desde su lanzador.",
+                        "These programs are still installed. Try again, or uninstall them from Settings > Apps or from their launcher."));
+        }
+
+        /// <summary>Cancelling is not an error: it gets its own notice unless something else did fail.</summary>
+        private Task ShowNotDeleted(List<LeftoverResult> bad)
+        {
+            if (bad.All(r => r.Cancelled))
+                return W.Alert(Loc.S("Borrado cancelado", "Deletion cancelled"),
+                    Loc.S("Cancelaste, así que esto no se borró por completo:", "You cancelled, so this was not deleted completely:") + "\n\n" + string.Join("\n", bad.Select(r => r.Item.Path)));
+            return W.ShowErrorAsync(string.Join("\n", bad.Select(r => r.Item.Path + ": " + Loc.S(r.Error))),
+                    Loc.S("Algunos restos no se borraron. Puede haber un archivo en uso: reinicia y vuelve a intentarlo.", "Some leftovers were not deleted. A file may be in use: restart and try again."));
         }
     }
 }

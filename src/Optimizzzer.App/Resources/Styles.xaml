@@ -92,6 +92,12 @@
         <Setter Property="Foreground" Value="{DynamicResource Fg}" />
     </Style>
 
+    <Style x:Key="DangerButton" TargetType="{x:Type Button}" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="BorderBrush" Value="{DynamicResource Advanced}" />
+        <Setter Property="Foreground" Value="{DynamicResource Advanced}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
     <Style x:Key="SubtleButton" TargetType="{x:Type Button}" BasedOn="{StaticResource ButtonBase}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
