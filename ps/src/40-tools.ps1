@@ -118,9 +118,10 @@ function Remove-Leftover($l) {
         return
     }
     # Files and folders go to the Recycle Bin, so they can be restored from there.
+    # AllDialogs: with OnlyErrorDialogs Windows deletes for good, without asking, whatever does not fit in it.
     Add-Type -AssemblyName Microsoft.VisualBasic
-    if ($l.Kind -eq 'folder') { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($l.Path, 'OnlyErrorDialogs', 'SendToRecycleBin') }
-    else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($l.Path, 'OnlyErrorDialogs', 'SendToRecycleBin') }
+    if ($l.Kind -eq 'folder') { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($l.Path, 'AllDialogs', 'SendToRecycleBin') }
+    else { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($l.Path, 'AllDialogs', 'SendToRecycleBin') }
 }
 #endregion
 

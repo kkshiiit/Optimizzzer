@@ -14,6 +14,10 @@ namespace Optimizzzer.App.Shell
         public static Lang Lang { get; set; } = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "es" ? Lang.Es : Lang.En;
         public static string S(string es, string en) => Lang == Lang.En ? en : es;
         public static string S(Text t) => t?[Lang] ?? "";
+        /// <summary>A count with its noun: "1 cambio", "2 cambios".</summary>
+        public static string Count(int n, string esOne, string esMany, string enOne, string enMany) =>
+            n + " " + (n == 1 ? S(esOne, enOne) : S(esMany, enMany));
+        public static string Changes(int n) => Count(n, "cambio", "cambios", "change", "changes");
 
         public static string Size(long bytes)
         {
@@ -214,8 +218,16 @@ namespace Optimizzzer.App.Shell
             return Stack(0, t, more);
         }
 
-        public static TextBlock H1(string text) { var t = Text(text, 26, true); t.Margin = new Thickness(0, 0, 0, 4); return t; }
-        public static TextBlock H2(string text) { var t = Text(text, 20, true); t.Margin = new Thickness(0, 0, 0, 4); return t; }
+        /// <summary>The app name, page, section and dialog titles, in the Shitakoi title face.</summary>
+        public static TextBlock Title(string text, double size, bool wrap = true)
+        {
+            var t = Text(text, size, true, "Fg", wrap);
+            t.FontWeight = FontWeights.ExtraBold;
+            t.SetResourceReference(TextBlock.FontFamilyProperty, "TitleFont");
+            return t;
+        }
+        public static TextBlock H1(string text) { var t = Title(text, 26); t.Margin = new Thickness(0, 0, 0, 4); return t; }
+        public static TextBlock H2(string text) { var t = Title(text, 20); t.Margin = new Thickness(0, 0, 0, 4); return t; }
         public static TextBlock H3(string text) { var t = Text(text, 16, true); return t; }
         public static TextBlock Muted(string text, double size = 14) => Text(text, size, false, "FgMuted");
 
@@ -259,7 +271,7 @@ namespace Optimizzzer.App.Shell
             if (icon != null)
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
-                row.Children.Add(Icon(icon, 16, style == "PrimaryButton" ? "AccentFg" : "Fg"));
+                row.Children.Add(Icon(icon, 16, style == "PrimaryButton" ? "AccentFg" : style == "DangerButton" ? "Advanced" : "Fg"));
                 if (!string.IsNullOrEmpty(text))
                 {
                     var label = new TextBlock { Text = text, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -276,6 +288,8 @@ namespace Optimizzzer.App.Shell
 
         public static Button Primary(string text, Action onClick, string icon = null) => Button(text, "PrimaryButton", onClick, icon);
         public static Button Secondary(string text, Action onClick, string icon = null) => Button(text, "SecondaryButton", onClick, icon);
+        /// <summary>Delete, uninstall and "at your own risk" actions: outline and error text, never the filled brand red.</summary>
+        public static Button Danger(string text, Action onClick, string icon = null) => Button(text, "DangerButton", onClick, icon);
         public static Button Subtle(string text, Action onClick, string icon = null, string automationName = null) => Button(text, "SubtleButton", onClick, icon, automationName);
 
         /// <summary>

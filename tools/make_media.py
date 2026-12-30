@@ -31,7 +31,7 @@ def save_png(src, dst):
     im = Image.open(src).convert('RGB')
     if im.width > WIDTH:
         im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
-    im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(dst, optimize=True)
+    im.save(dst, optimize=True)  # full colour: a 256 colour palette shifts the brand creams
 
 
 def gif(frames, dst, hold=2.2, fade=0.35, width=880):
@@ -52,7 +52,7 @@ def gif(frames, dst, hold=2.2, fade=0.35, width=880):
         tag = f'[x{n}]'
         chain.append(f'{last}[{n}:v]xfade=transition=fade:duration={fade}:offset={n * hold:.2f}{tag}')
         last = tag
-    chain.append(f'{last}fps=10,scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle')
+    chain.append(f'{last}fps=10,scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle')
     subprocess.run(args + ['-filter_complex', ';'.join(chain), dst], check=True)
 
 

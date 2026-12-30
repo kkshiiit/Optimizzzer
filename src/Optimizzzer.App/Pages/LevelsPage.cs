@@ -199,7 +199,7 @@ namespace Optimizzzer.App.Pages
             body.Children.Add(head);
 
             var what = Ui.Stack(10,
-                Ui.Notice(Icons.Info, "AccentText", tweaks.Count + Loc.S(" cambios en este equipo. Abajo tienes cada uno explicado.", " changes on this PC. Each one is explained below.")),
+                Ui.Notice(Icons.Info, "AccentText", Loc.Changes(tweaks.Count) + (tweaks.Count == 1 ? Loc.S(" en este equipo. Abajo lo tienes explicado.", " on this PC. It is explained below.") : Loc.S(" en este equipo. Abajo tienes cada uno explicado.", " on this PC. Each one is explained below."))),
                 Ui.Notice(Icons.CheckCircle, "Success", Loc.S("Qué ganas: ", "What you gain: ") + Loc.S(l.Gains)),
                 uninstalls > 0 ? Ui.Notice(Icons.Error, "Advanced", uninstalls == 1
                     ? Loc.S("1 es una desinstalación de una app preinstalada: no se deshace desde aquí, se reinstala desde la Microsoft Store.", "1 is an uninstall of a preinstalled app: it is not undone from here, you reinstall it from the Microsoft Store.")
@@ -236,12 +236,13 @@ namespace Optimizzzer.App.Pages
             }
 
             var back = Ui.Secondary(Loc.S("Volver a los niveles", "Back to levels"), () => { _detail = null; W.RefreshCurrentIf(this); }, Icons.Back);
-            var apply = Ui.Primary(Loc.S("Aplicar ", "Apply ") + tweaks.Count + Loc.S(" cambios", " changes"), async () =>
+            var apply = Ui.Primary(Loc.S("Aplicar ", "Apply ") + Loc.Changes(tweaks.Count), async () =>
             {
                 string question = Loc.S("¿Aplicar el nivel " + l.Name.Es + "?", "Apply the " + l.Name.En + " level?");
                 string message = l.NeedsSecondConfirmation
                     ? moderate + Loc.S(" de estos cambios son de riesgo moderado: quitan funciones como la búsqueda rápida de archivos o la hibernación. Podrás deshacerlos desde Historial; las apps quitadas se reinstalan desde la Store.",
                         " of these changes are moderate risk: they remove features such as fast file search or hibernation. You can undo them from History; removed apps are reinstalled from the Store.")
+                    : tweaks.Count == 1 ? Loc.S("Se aplica el cambio de la lista. Podrás deshacerlo desde Historial.", "The change in the list is applied. You can undo it from History.")
                     : Loc.S("Se aplican los ", "The ") + tweaks.Count + Loc.S(" cambios de la lista. Podrás deshacerlos desde Historial.", " changes in the list are applied. You can undo them from History.");
                 if (!await W.Confirm(question, message, Loc.S("Sí, aplicar", "Yes, apply"), danger: l.NeedsSecondConfirmation)) return;
                 _detail = null;

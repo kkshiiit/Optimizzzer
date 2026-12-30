@@ -149,7 +149,7 @@ namespace Optimizzzer.App.Shell
 
         // Dark by default (owner's choice); Light and System stay one click away in Settings.
         public ThemeChoice SavedTheme { get; private set; } = ThemeChoice.Dark;
-        public AccentChoice SavedAccent { get; private set; } = AccentChoice.System;
+        public AccentChoice SavedAccent { get; private set; } = AccentChoice.Shitakoi;
         public LiteChoice SavedLite { get; private set; } = LiteChoice.Auto;
         public bool TourDone { get; set; }
         public bool NavCollapsed { get; set; }

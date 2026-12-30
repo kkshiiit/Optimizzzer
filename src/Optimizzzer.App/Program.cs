@@ -116,6 +116,12 @@ namespace Optimizzzer.App
             var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             InstallUiContext();
             Check("styles parse", () => Theme.LoadStyles(app.Resources));
+            Check("title font is inside the exe", () =>
+            {
+                var face = new System.Windows.Media.Typeface((System.Windows.Media.FontFamily)app.Resources["TitleFont"], FontStyles.Normal, FontWeights.ExtraBold, FontStretches.Normal);
+                if (!face.TryGetGlyphTypeface(out var g) || !g.FamilyNames.Values.Any(n => n.StartsWith("Shippori"))) throw new Exception("titles fall back to Segoe");
+                foreach (var c in "áéíóúüñÁÉÍÓÚÑ¿?¡!") if (!g.CharacterToGlyphMap.ContainsKey(c)) throw new Exception("title font lacks " + c);
+            });
             AppState state = null;
             Check("app state", () => state = new AppState());
             Check("catalog", () => { if (TweakCatalog.All.Count < 100) throw new Exception("catalog too small: " + TweakCatalog.All.Count); });
@@ -123,7 +129,7 @@ namespace Optimizzzer.App
             Check("first launch scan through the UI", () =>
             {
                 var fresh = new AppState();
-                Theme.Configure(fresh.SavedTheme, AccentChoice.System, LiteChoice.Auto);
+                Theme.Configure(fresh.SavedTheme, AccentChoice.Shitakoi, LiteChoice.Auto);
                 log.AppendLine("  lite mode: " + Theme.Lite + (Theme.LiteReason.Length > 0 ? " (" + Theme.LiteReason + ")" : "") + ", render tier " + (System.Windows.Media.RenderCapability.Tier >> 16));
                 // Time to a visible window: what a user on a slow PC waits before seeing anything.
                 var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -170,6 +176,8 @@ namespace Optimizzzer.App
             });
             Check("accent contrast (all accents, both themes)", () =>
             {
+                // "accent=System" saved by older versions was the default: it must not parse, so it becomes Shitakoi.
+                if (Enum.TryParse<AccentChoice>("System", out _)) throw new Exception("old accent=System is still recognised");
                 foreach (var dark in new[] { ThemeChoice.Light, ThemeChoice.Dark })
                     foreach (AccentChoice a in Enum.GetValues(typeof(AccentChoice)))
                     {
@@ -180,7 +188,7 @@ namespace Optimizzzer.App
                         var text = ColorMath.Contrast(C("AccentText"), C("Surface"));
                         if (onFill < 4.5 || text < 4.5) throw new Exception(dark + "/" + a + ": text on accent " + onFill.ToString("0.0") + ", accent text " + text.ToString("0.0"));
                     }
-                Theme.Configure(ThemeChoice.Light, AccentChoice.System, LiteChoice.Auto);
+                Theme.Configure(ThemeChoice.Light, AccentChoice.Shitakoi, LiteChoice.Auto);
             });
             Check("measurement", () => { var m = state.Win.Measurer.Take("selftest"); log.AppendLine("  memory used MB: " + m.MemoryUsedMb + ", processes: " + m.Processes); });
             Check("report", () => HtmlReport.Build(Lang.Es, state.Ctx.Info, null, TweakCatalog.All.ToList(), null, null, DateTime.Now));
@@ -313,6 +321,32 @@ namespace Optimizzzer.App
                 w.ToggleFullScreen();
                 Pump();
                 if (w.IsFullScreen || w.WindowStyle != WindowStyle.SingleBorderWindow || w.WindowState != WindowState.Normal) throw new Exception("F11 did not restore the window");
+                w.Close();
+            });
+
+            // Uninstalling several programs: the second notice waits for the first. Invented data, nothing is deleted.
+            Check("two notices, one after the other", () =>
+            {
+                Theme.Apply(ThemeChoice.Dark);
+                Loc.Lang = Lang.Es;
+                var w = new MainWindow(state) { ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000, Top = -10000 };
+                w.Show();
+                Pump();
+                var cancelled = (Text)typeof(WinPrograms).GetField("CancelledByUser", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null);
+                var left = new Leftover { Path = @"C:\Example\Invented", Reason = new Text("inventado", "invented") };
+                var done = w.PageOf<Pages.AppsPage>().ShowNoticesAsync(
+                    new System.Collections.Generic.List<LeftoverResult> { new LeftoverResult { Item = left, Error = cancelled } },
+                    new System.Collections.Generic.List<string> { "Programa inventado: error inventado" });
+                foreach (var (title, shot) in new[] { ("Borrado cancelado", "notice-1-cancelled"), ("Algo salió mal", "notice-2-failed") })
+                {
+                    Pump(); Pump(); w.UpdateLayout();
+                    if (done.IsCompleted || w.OverlayName != title) throw new Exception("expected '" + title + "', got '" + w.OverlayName + "'");
+                    SelfTestTools.Screenshot(w, shot);
+                    w.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice, PresentationSource.FromVisual(w), 0, System.Windows.Input.Key.Escape)
+                    { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+                }
+                Pump();
+                if (!done.IsCompleted || w.OverlayOpen) throw new Exception("Escape did not close both notices");
                 w.Close();
             });
 
@@ -523,7 +557,7 @@ namespace Optimizzzer.App
             }
             if (chosen.Count == 0) { Console.WriteLine(Loc.S("No hay nada que aplicar.", "Nothing to apply.")); return 0; }
 
-            Console.WriteLine(chosen.Count + Loc.S(" cambios:", " changes:"));
+            Console.WriteLine(Loc.Changes(chosen.Count) + ":");
             foreach (var t in chosen)
             {
                 Console.WriteLine("  [" + HtmlReport.RiskLabel(t.Risk, lang) + "] " + t.Id + "  " + t.Title[lang]);

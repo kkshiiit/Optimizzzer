@@ -15,7 +15,7 @@
 <b>Español</b> · <a href="README.en.md">English</a>
 
 **Windows 10 y 11 más livianos y rápidos: menos telemetría, menos anuncios y menos procesos de fondo.**<br>
-Antes de tocar nada te dice qué cambia y qué perdés, y cada cambio se deshace con un clic. Un solo `.exe` de unos 500 KB que no se instala.
+Antes de tocar nada te dice qué cambia y qué perdés, y cada cambio se deshace con un clic. Un solo `.exe` de 1 MB que no se instala.
 
 <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe"><img src="https://img.shields.io/badge/Descargar-Optimizzzer.exe-d7263d?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar Optimizzzer.exe" height="44"></a>
 
@@ -98,7 +98,7 @@ No se prometen cifras de FPS: la ganancia depende del juego y del equipo, y por 
 - **Modo juego temporal:** pausa Windows Update un día, usa Alto rendimiento y cierra las apps que marques. Al apagarlo todo vuelve como estaba.
 - **Historial:** deshacer cada cambio o una sesión entera.
 - **Cambios revertidos:** detecta los ajustes que deshizo una actualización de Windows y los vuelve a aplicar.
-- **Buscador Ctrl+K**, tema oscuro y claro, 5 colores de acento, modo ligero automático en equipos modestos y ventana que entra en cualquier pantalla (F11 para pantalla completa).
+- **Buscador Ctrl+K**, tema oscuro y claro, 6 colores de acento, modo ligero automático en equipos modestos y ventana que entra en cualquier pantalla (F11 para pantalla completa).
 - **Selecciones `.optz`:** exportás tu configuración y la repetís en otra PC.
 
 </details>
@@ -211,7 +211,7 @@ Cada cambio de código pasa por dos Windows reales en GitHub Actions: Windows 11
 <details>
 <summary><b>Qué se comprueba en cada ejecución</b></summary>
 
-- 77 tests del núcleo, entre ellos "aplicar todo y deshacer deja el estado idéntico".
+- 80 tests del núcleo, entre ellos "aplicar todo y deshacer deja el estado idéntico".
 - La interfaz: todas las pantallas en tema claro y oscuro, en español e inglés, a 1280×720, 1024×640 y 800×600, y aplicar y deshacer desde el asistente.
 - Las herramientas: punto de restauración, limpieza, DNS ida y vuelta, quitar una app de la Store, reparación, inicio, servicios, tareas, informe y desinstalar un programa de prueba con sus restos.
 - La línea de comandos: aplica 18 ajustes de registro, servicios, tareas, DirectX y energía, los deshace y compara el estado final con el inicial.
@@ -265,6 +265,8 @@ Los ajustes se reimplementaron a partir de la documentación de Microsoft y del 
 [nokaraempire/nokara-system-manager](https://github.com/nokaraempire/nokara-system-manager).
 
 Las reglas de diseño vienen de [antislop](https://github.com/miqdadbadjuber/anti-slop) (MIT). La dirección visual está en [DESIGN.md](DESIGN.md).
+
+Los títulos usan [Shippori Mincho B1](https://github.com/fontdasu/ShipporiMincho), con licencia [SIL OFL 1.1](src/Optimizzzer.App/Resources/titles-OFL.txt).
 
 Licencia MIT: ver [LICENSE](LICENSE). Usalo bajo tu responsabilidad.
 

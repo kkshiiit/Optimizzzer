@@ -11,7 +11,7 @@ using Optimizzzer.Core;
 namespace Optimizzzer.App.Shell
 {
     public enum ThemeChoice { System, Light, Dark }
-    public enum AccentChoice { System, Blue, Green, Violet, Orange }
+    public enum AccentChoice { Shitakoi, Windows, Blue, Green, Violet, Orange }
     public enum LiteChoice { Auto, On, Off }
 
     /// <summary>
@@ -21,7 +21,7 @@ namespace Optimizzzer.App.Shell
     public static class Theme
     {
         public static ThemeChoice Choice { get; private set; } = ThemeChoice.Dark;
-        public static AccentChoice Accent { get; private set; } = AccentChoice.System;
+        public static AccentChoice Accent { get; private set; } = AccentChoice.Shitakoi;
         public static LiteChoice LiteSetting { get; private set; } = LiteChoice.Auto;
         public static bool IsDark { get; private set; }
         /// <summary>True when effects are off: chosen by the user, or detected (software rendering, little RAM, remote session, animations off).</summary>
@@ -32,14 +32,14 @@ namespace Optimizzzer.App.Shell
         // Bg is a step darker than Surface so content panels read as layers floating above the window.
         private static readonly (string Key, string Light, string Dark)[] Tokens =
         {
-            ("Bg", "#EDEEF1", "#161618"),
-            ("Surface", "#FFFFFF", "#232327"),
-            ("SurfaceRaised", "#FFFFFF", "#2B2B30"),
-            ("SurfaceAlt", "#F0F1F3", "#2E2E33"),
-            ("Divider", "#E2E3E7", "#38383E"),
-            ("ControlBorder", "#80808A", "#7C7C86"),
-            ("Fg", "#1B1B1F", "#F2F2F4"),
-            ("FgMuted", "#5A5A63", "#A8A8B0"),
+            ("Bg", "#F7F1E5", "#151312"),
+            ("Surface", "#FFFDF8", "#1F1B19"),
+            ("SurfaceRaised", "#FFFDF8", "#292421"),
+            ("SurfaceAlt", "#F2ECDE", "#2C2724"),
+            ("Divider", "#E5DCCB", "#3A3430"),
+            ("ControlBorder", "#857D70", "#847B70"),
+            ("Fg", "#1B1B1B", "#F3EDE2"),
+            ("FgMuted", "#5C564D", "#B3AA9C"),
             ("Moderate", "#8A5300", "#F2B24B"),
             ("Advanced", "#B3261E", "#FF8A80"),
             ("Success", "#1E7B34", "#6CCB7F"),
@@ -48,6 +48,7 @@ namespace Optimizzzer.App.Shell
 
         private static readonly (AccentChoice Choice, string Light, string Dark)[] Accents =
         {
+            (AccentChoice.Shitakoi, "#D7263D", "#D7263D"), // family brand red; same fill in both themes
             (AccentChoice.Blue, "#0067C0", "#60CDFF"),
             (AccentChoice.Green, "#0F7B0F", "#6CCB5F"),
             (AccentChoice.Violet, "#6B46C1", "#B4A0FF"),
@@ -61,6 +62,9 @@ namespace Optimizzzer.App.Shell
                 if (s == null) throw new InvalidOperationException("Styles.xaml resource missing");
                 target.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(s));
             }
+            // The family's title face, cut to Latin letters and packed in the exe; Segoe draws anything it lacks.
+            target["TitleFont"] = new FontFamily(new Uri("pack://application:,,,/Optimizzzer;component/resources/"),
+                "./#Shippori Mincho B1, Segoe UI Variable Text, Segoe UI");
         }
 
         public static void Configure(ThemeChoice theme, AccentChoice accent, LiteChoice lite)
@@ -103,29 +107,32 @@ namespace Optimizzzer.App.Shell
             var res = Application.Current.Resources;
             foreach (var (key, light, dark) in Tokens) res[key] = Brush(IsDark ? dark : light);
 
-            // Accent: the chosen colour (or the Windows accent), nudged until it passes WCAG AA in this theme.
+            // Accent: the Shitakoi red, another preset or the Windows accent, nudged until it passes WCAG AA in this theme.
             (byte, byte, byte) accent;
             var preset = Array.Find(Accents, a => a.Choice == Accent);
-            if (Accent != AccentChoice.System && preset.Light != null) accent = Rgb(IsDark ? preset.Dark : preset.Light);
+            if (preset.Light != null) accent = Rgb(IsDark ? preset.Dark : preset.Light);
             else accent = SystemAccent() ?? (IsDark ? ((byte)0x4C, (byte)0xC2, (byte)0xFF) : ((byte)0x00, (byte)0x63, (byte)0xB1));
-            var surface = IsDark ? ((byte)0x23, (byte)0x23, (byte)0x27) : ((byte)0xFF, (byte)0xFF, (byte)0xFF);
+            var s = ((SolidColorBrush)res["Surface"]).Color;
+            var surface = (s.R, s.G, s.B);
             var fill = ColorMath.EnsureContrast(accent, surface, 3.0, darken: !IsDark);
             var onFill = ColorMath.Contrast((255, 255, 255), fill) >= ColorMath.Contrast((0, 0, 0), fill)
                 ? ((byte)255, (byte)255, (byte)255) : ((byte)0, (byte)0, (byte)0);
             if (ColorMath.Contrast(onFill, fill) < 4.5) fill = ColorMath.EnsureContrast(fill, onFill, 4.5, darken: onFill.Item1 == 255);
-            var text = ColorMath.EnsureContrast(accent, surface, 4.5, darken: !IsDark);
+            var brand = Accent == AccentChoice.Shitakoi;
+            // The brand has its own colour for small text and its own solid wash (MARCA.md).
+            var text = ColorMath.EnsureContrast(brand ? Rgb(IsDark ? "#F47272" : "#C41E3A") : accent, surface, 4.5, darken: !IsDark);
             res["Accent"] = Brush(fill);
             res["AccentFg"] = Brush(onFill);
             res["AccentText"] = Brush(text);
             // A faint accent wash for selected cards and the current step.
-            res["AccentSoft"] = Brush(Color.FromArgb(IsDark ? (byte)0x33 : (byte)0x1A, fill.Item1, fill.Item2, fill.Item3));
+            res["AccentSoft"] = brand ? Brush(IsDark ? "#3A2225" : "#F5DDD5") : Brush(Color.FromArgb(IsDark ? (byte)0x33 : (byte)0x1A, fill.Item1, fill.Item2, fill.Item3));
             Changed?.Invoke();
         }
 
         public static (byte, byte, byte) PreviewOf(AccentChoice a)
         {
             var preset = Array.Find(Accents, x => x.Choice == a);
-            if (a == AccentChoice.System || preset.Light == null) return SystemAccent() ?? ((byte)0x00, (byte)0x67, (byte)0xC0);
+            if (preset.Light == null) return SystemAccent() ?? ((byte)0x00, (byte)0x67, (byte)0xC0);
             return Rgb(IsDark ? preset.Dark : preset.Light);
         }
 

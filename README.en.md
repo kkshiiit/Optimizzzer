@@ -15,7 +15,7 @@
 <a href="README.md">Español</a> · <b>English</b>
 
 **A lighter, faster Windows 10 and 11: less telemetry, fewer ads and fewer background processes.**<br>
-Before it changes anything it tells you what changes and what you lose, and every change undoes in one click. A single `.exe` of about 500 KB that installs nothing.
+Before it changes anything it tells you what changes and what you lose, and every change undoes in one click. A single `.exe` of 1 MB that installs nothing.
 
 <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe"><img src="https://img.shields.io/badge/Download-Optimizzzer.exe-d7263d?style=for-the-badge&logo=windows&logoColor=white" alt="Download Optimizzzer.exe" height="44"></a>
 
@@ -89,7 +89,7 @@ The script is generated from the same catalog as the exe. To read it first, down
 
 Every code change runs on two real Windows machines in GitHub Actions: Windows 11 Enterprise and Windows Server 2025.
 
-- 77 core tests.
+- 80 core tests.
 - Every screen in both themes and languages.
 - Each tool.
 - A command-line round trip that applies 18 tweaks, undoes them and compares the final state with the starting one.
@@ -107,6 +107,8 @@ Release notes are in [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) (Spanish).
 ## Credits and license
 
 The tweaks were reimplemented from Microsoft documentation and from the work of [hellzerg/optimizer](https://github.com/hellzerg/optimizer), [ChrisTitusTech/winutil](https://github.com/ChrisTitusTech/winutil), [itsfatduck/optimizerDuck](https://github.com/itsfatduck/optimizerDuck), [churupitaromario-ops/system-tweaks-wintoys](https://github.com/churupitaromario-ops/system-tweaks-wintoys) and [nokaraempire/nokara-system-manager](https://github.com/nokaraempire/nokara-system-manager), without copying their code.
+
+Titles use [Shippori Mincho B1](https://github.com/fontdasu/ShipporiMincho), under the [SIL OFL 1.1](src/Optimizzzer.App/Resources/titles-OFL.txt) license.
 
 MIT license, see [LICENSE](LICENSE). Use at your own risk.
 

@@ -90,7 +90,7 @@ namespace Optimizzzer.App.Pages
         private FrameworkElement Disclaimer()
         {
             var accept = new CheckBox { Content = Ui.Text(Loc.S("Entiendo que esto puede dejar mi equipo sin seguridad, sin actualizaciones o sin apps, y lo uso bajo mi responsabilidad.", "I understand this can leave my PC without security, updates or apps, and I use it at my own risk.")) };
-            var go = Ui.Primary(Loc.S("Aceptar y continuar", "Accept and continue"), () =>
+            var go = Ui.Danger(Loc.S("Aceptar y continuar", "Accept and continue"), () =>
             {
                 S.RiskAccepted = true; S.SaveSettings();
                 _ = LoadAsync();
@@ -158,7 +158,7 @@ namespace Optimizzzer.App.Pages
             {
                 (30, Loc.S("1 mes", "1 month")), (365, Loc.S("1 año", "1 year")), (1825, Loc.S("5 años", "5 years")), (UpdatePause.MaxDays, Loc.S("Máximo (unos 20 años)", "Maximum (about 20 years)")),
             }, _pauseChoice, v => _pauseChoice = v);
-            var pause = Ui.Primary(Loc.S("Pausar", "Pause"), () => _ = PauseAsync(), Icons.Pause);
+            var pause = Ui.Danger(Loc.S("Pausar", "Pause"), () => _ = PauseAsync(), Icons.Pause);
             var resume = _pausedUntil.HasValue ? Ui.Secondary(Loc.S("Reanudar actualizaciones", "Resume updates"), () => _ = ResumeAsync(), Icons.Play) : null;
             var script = Ui.Subtle(Loc.S("Guardar como script .ps1", "Save as .ps1 script"), () =>
                 SaveScript("pausar-windows-update.ps1", UpdatePause.Script(UpdatePause.ClampUntil(DateTime.UtcNow, DateTime.UtcNow.AddDays(_pauseChoice)), Es)), Icons.Save);
@@ -225,8 +225,7 @@ namespace Optimizzzer.App.Pages
             }
             if (present)
             {
-                var act = Ui.Secondary(i.Id == "defender" ? Loc.S("Desactivar", "Turn off") : Loc.S("Quitar", "Remove"), () => _ = RunAsync(i, false), Icons.Cleanup);
-                act.SetResourceReference(Control.ForegroundProperty, "Advanced");
+                var act = Ui.Danger(i.Id == "defender" ? Loc.S("Desactivar", "Turn off") : Loc.S("Quitar", "Remove"), () => _ = RunAsync(i, false), Icons.Cleanup);
                 act.IsEnabled = _busy == null && !tamperBlocks;
                 AutomationProperties.SetName(act, Loc.S(i.Title));
                 Add(act);

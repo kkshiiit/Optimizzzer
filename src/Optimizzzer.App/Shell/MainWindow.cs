@@ -34,7 +34,7 @@ namespace Optimizzzer.App.Shell
         private TaskCompletionSource<bool> _dialog;
         private Action _overlayEscape;
         private ColumnDefinition _navColumn;
-        private TextBlock _brand;
+        private FrameworkElement _brand;
 
         /// <summary>Below this width the menu shows icons only and pages use tighter margins.</summary>
         public const double CompactWidth = 900;
@@ -270,7 +270,13 @@ namespace Optimizzzer.App.Shell
             _menuButton = new Button { Content = Ui.Icon(Icons.Menu, 16), Width = 40, Height = 40, HorizontalContentAlignment = HorizontalAlignment.Center, Padding = new Thickness(0) };
             _menuButton.SetResourceReference(StyleProperty, "NavButton");
             _menuButton.Click += (_, __) => ToggleNavCollapsed();
-            _brand = Ui.Text("Optimizzzer", 18, true, "Fg", wrap: false);
+            var name = Ui.Title("Optimizzzer", 18, wrap: false);
+            name.VerticalAlignment = VerticalAlignment.Center;
+            name.Margin = new Thickness(0, 0, 0, 4); // the title face sits low; this levels it with the seal
+            var brand = new StackPanel { Orientation = Orientation.Horizontal };
+            if (BrandSeal() is FrameworkElement seal) brand.Children.Add(seal);
+            brand.Children.Add(name);
+            _brand = brand;
             _brand.Margin = new Thickness(8, 0, 0, 0);
             _brand.VerticalAlignment = VerticalAlignment.Center;
             _brand.RenderTransform = new TranslateTransform();
@@ -288,6 +294,28 @@ namespace Optimizzzer.App.Shell
             BuildNavItems();
             _navHost = new Border { Child = g, Width = NavOpenWidth, ClipToBounds = true };
             return _navHost;
+        }
+
+        /// <summary>
+        /// The app's family seal (a frame of app.ico) next to the name. A Border with an image brush has no automation
+        /// peer, so Narrator skips it: the name already says what this is.
+        /// </summary>
+        private FrameworkElement BrandSeal()
+        {
+            try
+            {
+                using (var ico = typeof(MainWindow).Assembly.GetManifestResourceStream("Optimizzzer.app.ico"))
+                {
+                    var frames = System.Windows.Media.Imaging.BitmapDecoder.Create(ico, System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames;
+                    // The smallest drawing that covers 24 px at this DPI and text size, so it is never stretched.
+                    var px = 24 * VisualTreeHelper.GetDpi(this).DpiScaleX * _state.TextScale / 100.0;
+                    var frame = frames.OrderBy(f => f.PixelWidth).FirstOrDefault(f => f.PixelWidth >= px) ?? frames.OrderBy(f => f.PixelWidth).Last();
+                    var seal = new Border { Width = 24, Height = 24, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Background = new ImageBrush(frame) };
+                    RenderOptions.SetBitmapScalingMode(seal, BitmapScalingMode.HighQuality);
+                    return seal;
+                }
+            }
+            catch (Exception) { return null; } // the menu works without its seal
         }
 
         /// <summary>Animates the menu width and the title. In lite mode it just jumps.</summary>
@@ -360,7 +388,6 @@ namespace Optimizzzer.App.Shell
             _navButtons.Clear();
             _menuButton.ToolTip = Compact ? Loc.S("Expandir menú", "Expand menu") : Loc.S("Contraer menú", "Collapse menu");
             AutomationProperties.SetName(_menuButton, _menuButton.ToolTip.ToString());
-            AutomationProperties.SetName(_brand, "Optimizzzer");
             void Section(string text)
             {
                 if (Compact)
@@ -630,6 +657,8 @@ namespace Optimizzzer.App.Shell
 
         public bool OverlayOpen => _overlay.Visibility == Visibility.Visible;
 
+        public string OverlayName => _overlay.Children.OfType<FrameworkElement>().Select(AutomationProperties.GetName).LastOrDefault();
+
         public static Border Card(UIElement child, double padding = 28)
         {
             var b = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(padding), Child = child, BorderThickness = new Thickness(1) };
@@ -646,15 +675,9 @@ namespace Optimizzzer.App.Shell
             _dialog = tcs;
             void Done(bool r) { CloseOverlay(); tcs.TrySetResult(r); }
 
-            var confirm = Ui.Primary(confirmText, () => Done(true));
-            if (danger)
-            {
-                confirm.SetResourceReference(BackgroundProperty, "Advanced");
-                confirm.SetResourceReference(BorderBrushProperty, "Advanced");
-                confirm.SetResourceReference(ForegroundProperty, "Surface");
-            }
+            var confirm = danger ? Ui.Danger(confirmText, () => Done(true)) : Ui.Primary(confirmText, () => Done(true));
             var cancel = Ui.Secondary(cancelText ?? Loc.S("Cancelar", "Cancel"), () => Done(false));
-            var buttons = Ui.Row(8, cancel, confirm);
+            var buttons = cancelText == "" ? Ui.Row(8, confirm) : Ui.Row(8, cancel, confirm);
             buttons.HorizontalAlignment = HorizontalAlignment.Right;
             var card = Sheet(Ui.H2(title), Ui.Text(message), buttons);
             AutomationProperties.SetName(card, title);
@@ -663,11 +686,13 @@ namespace Optimizzzer.App.Shell
             return tcs.Task;
         }
 
-        public Task Alert(string title, string message) => Confirm(title, message, Loc.S("Entendido", "OK"), cancelText: Loc.S("Cerrar", "Close"));
+        public Task Alert(string title, string message) => Confirm(title, message, Loc.S("Entendido", "OK"), cancelText: ""); // a notice has one way out; Escape also closes it
 
         /// <summary>Errors explain what happened and what to do; the message is the technical detail.</summary>
-        public void ShowError(string message, string whatToDo = null) =>
-            _ = Alert(Loc.S("Algo salió mal", "Something went wrong"),
+        public void ShowError(string message, string whatToDo = null) => _ = ShowErrorAsync(message, whatToDo);
+
+        public Task ShowErrorAsync(string message, string whatToDo = null) =>
+            Alert(Loc.S("Algo salió mal", "Something went wrong"),
                 (whatToDo ?? Loc.S("No se ha cambiado nada más. Puedes reintentarlo; si vuelve a fallar, revisa Historial.", "Nothing else was changed. You can try again; if it fails again, check History."))
                 + "\n\n" + Loc.S("Detalle: ", "Detail: ") + message);
 

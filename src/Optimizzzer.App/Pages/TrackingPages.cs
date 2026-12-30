@@ -329,7 +329,7 @@ namespace Optimizzzer.App.Pages
             if (_all.Count > 0)
             {
                 Tool(Ui.Secondary(Loc.S("Exportar a CSV", "Export to CSV"), ExportCsv, Icons.Export));
-                Tool(Ui.Secondary(Loc.S("Borrar mediciones", "Delete measurements"), async () =>
+                Tool(Ui.Danger(Loc.S("Borrar mediciones", "Delete measurements"), async () =>
                 {
                     if (!await W.Confirm(Loc.S("¿Borrar las mediciones?", "Delete the measurements?"),
                         Loc.S("Se borran las ", "All ") + _all.Count + Loc.S(" mediciones guardadas. No cambia nada del equipo.", " saved measurements are deleted. Nothing on the PC changes."),
