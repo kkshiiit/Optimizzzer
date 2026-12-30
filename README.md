@@ -211,7 +211,7 @@ Cada cambio de código pasa por dos Windows reales en GitHub Actions: Windows 11
 <details>
 <summary><b>Qué se comprueba en cada ejecución</b></summary>
 
-- 77 tests del núcleo, entre ellos "aplicar todo y deshacer deja el estado idéntico".
+- 80 tests del núcleo, entre ellos "aplicar todo y deshacer deja el estado idéntico".
 - La interfaz: todas las pantallas en tema claro y oscuro, en español e inglés, a 1280×720, 1024×640 y 800×600, y aplicar y deshacer desde el asistente.
 - Las herramientas: punto de restauración, limpieza, DNS ida y vuelta, quitar una app de la Store, reparación, inicio, servicios, tareas, informe y desinstalar un programa de prueba con sus restos.
 - La línea de comandos: aplica 18 ajustes de registro, servicios, tareas, DirectX y energía, los deshace y compara el estado final con el inicial.

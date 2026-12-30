@@ -89,7 +89,7 @@ The script is generated from the same catalog as the exe. To read it first, down
 
 Every code change runs on two real Windows machines in GitHub Actions: Windows 11 Enterprise and Windows Server 2025.
 
-- 77 core tests.
+- 80 core tests.
 - Every screen in both themes and languages.
 - Each tool.
 - A command-line round trip that applies 18 tweaks, undoes them and compares the final state with the starting one.

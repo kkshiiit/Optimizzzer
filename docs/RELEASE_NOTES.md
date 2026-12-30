@@ -1,3 +1,14 @@
+**Novedades en 1.6**
+- Borrado de restos: si algo no entra en la Papelera, Windows avisa antes de borrarlo para siempre (en el exe y en la versión PowerShell).
+- Exe: si cancelas ese aviso, Optimizzzer dice que cancelaste y qué no se borró por completo, sin tratarlo como un error.
+- Exe: aspecto Shitakoi, con colores nuevos en los temas claro y oscuro, el sello junto al nombre y una letra propia en los títulos.
+- Exe: el rojo Shitakoi es el sexto color de acento y viene elegido por defecto. El color de Windows sigue en Ajustes.
+- Exe: los botones que borran, quitan o desinstalan se distinguen con borde y texto de color de advertencia.
+- Exe: al desinstalar programas, el aviso de restos sin borrar y el de programas que siguen instalados salen uno después del otro, sin taparse.
+- Exe: con el texto al 115 o 130 %, Personalizar, Programas y Servicios pasan de línea lo que no entra, sin cortarlo. El buscador de Personalizar se ve entero.
+- Exe: Inicio muestra "Leyendo…" en la memoria RAM hasta tener el tamaño real instalado.
+- Plurales corregidos, como "1 cambio aplicado" (en el exe y en los mensajes de aplicar de la versión PowerShell).
+
 **Novedades en 1.5**
 - Informe HTML más claro: arriba el resumen (aplicados, omitidos, protegidos por Windows y con error), después las mediciones con una columna Cambio, los números alineados a la derecha y una hoja A4 lista para imprimir.
 - Los ajustes que Windows protege se cuentan aparte y ya no aparecen como errores en el informe.
@@ -67,7 +78,7 @@ Optimizzzer es un optimizador para Windows 10 y 11. Es un único `Optimizzzer.ex
 
 **Qué incluye**
 - Asistente paso a paso: análisis, perfil, selección, revisión exacta de cada cambio y aplicar.
-- 107 ajustes en 10 categorías, cada uno con explicación, riesgo y fuente. Los ajustes placebo quedan fuera (ver `docs/EXCLUDED.md`).
+- 131 ajustes en 12 categorías, cada uno con explicación, riesgo y fuente. Los ajustes placebo quedan fuera (ver `docs/EXCLUDED.md`).
 - Punto de restauración antes de aplicar, y posibilidad de deshacer cada cambio o una sesión entera desde Historial.
 - Herramientas:
   - limpieza;
