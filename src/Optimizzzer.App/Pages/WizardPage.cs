@@ -400,6 +400,9 @@ namespace Optimizzzer.App.Pages
             // Toolbar
             var search = Ui.SearchBox(Loc.S("Buscar ajustes (Ctrl+F)", "Search tweaks (Ctrl+F)"), q => { _query = q; ApplyFilter(); });
             search.Box.Text = _query;
+            // Narrower than SearchField's default: at 1024 wide it shares the row with the filter.
+            const double searchMin = 210;
+            search.MinWidth = searchMin;
             var hideNa = new CheckBox { Content = Loc.S("Ocultar los que no aplican", "Hide the ones that do not apply"), IsChecked = _hideNotApplicable, Margin = new Thickness(16, 0, 0, 0) };
             hideNa.Checked += (_, __) => { _hideNotApplicable = true; ApplyFilter(); };
             hideNa.Unchecked += (_, __) => { _hideNotApplicable = false; ApplyFilter(); };
@@ -420,7 +423,7 @@ namespace Optimizzzer.App.Pages
                 (Loc.S("Importar una selección…", "Import a selection…"), Icons.Import, ImportSelection));
             var toolbar = new Grid { Margin = new Thickness(0, 0, 0, 12) };
             // The search box takes whatever the filter and the menu leave free.
-            toolbar.ColumnDefinitions.Add(new ColumnDefinition { MinWidth = 180 });
+            toolbar.ColumnDefinitions.Add(new ColumnDefinition { MinWidth = searchMin });
             toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             toolbar.Children.Add(search);
@@ -454,7 +457,7 @@ namespace Optimizzzer.App.Pages
                 // The layout slot is the real free width; ActualWidth grows with content that overflows.
                 hideNa.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
                 more.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                var wrap = 180 + hideNa.DesiredSize.Width - hideNa.Margin.Left + 16 + more.DesiredSize.Width > LayoutInformation.GetLayoutSlot(right).Width;
+                var wrap = searchMin + hideNa.DesiredSize.Width - hideNa.Margin.Left + 16 + more.DesiredSize.Width > LayoutInformation.GetLayoutSlot(right).Width;
                 Grid.SetRow(hideNa, wrap ? 1 : 0);
                 Grid.SetColumn(hideNa, wrap ? 0 : 1);
                 Grid.SetColumnSpan(hideNa, wrap ? 3 : 1);

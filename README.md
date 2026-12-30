@@ -15,7 +15,7 @@
 <b>Español</b> · <a href="README.en.md">English</a>
 
 **Windows 10 y 11 más livianos y rápidos: menos telemetría, menos anuncios y menos procesos de fondo.**<br>
-Antes de tocar nada te dice qué cambia y qué perdés, y cada cambio se deshace con un clic. Un solo `.exe` de unos 500 KB que no se instala.
+Antes de tocar nada te dice qué cambia y qué perdés, y cada cambio se deshace con un clic. Un solo `.exe` de 1 MB que no se instala.
 
 <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe"><img src="https://img.shields.io/badge/Descargar-Optimizzzer.exe-d7263d?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar Optimizzzer.exe" height="44"></a>
 
@@ -98,7 +98,7 @@ No se prometen cifras de FPS: la ganancia depende del juego y del equipo, y por 
 - **Modo juego temporal:** pausa Windows Update un día, usa Alto rendimiento y cierra las apps que marques. Al apagarlo todo vuelve como estaba.
 - **Historial:** deshacer cada cambio o una sesión entera.
 - **Cambios revertidos:** detecta los ajustes que deshizo una actualización de Windows y los vuelve a aplicar.
-- **Buscador Ctrl+K**, tema oscuro y claro, 5 colores de acento, modo ligero automático en equipos modestos y ventana que entra en cualquier pantalla (F11 para pantalla completa).
+- **Buscador Ctrl+K**, tema oscuro y claro, 6 colores de acento, modo ligero automático en equipos modestos y ventana que entra en cualquier pantalla (F11 para pantalla completa).
 - **Selecciones `.optz`:** exportás tu configuración y la repetís en otra PC.
 
 </details>

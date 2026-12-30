@@ -15,7 +15,7 @@
 <a href="README.md">Español</a> · <b>English</b>
 
 **A lighter, faster Windows 10 and 11: less telemetry, fewer ads and fewer background processes.**<br>
-Before it changes anything it tells you what changes and what you lose, and every change undoes in one click. A single `.exe` of about 500 KB that installs nothing.
+Before it changes anything it tells you what changes and what you lose, and every change undoes in one click. A single `.exe` of 1 MB that installs nothing.
 
 <a href="https://github.com/kkshiiit/Optimizzzer/releases/latest/download/Optimizzzer.exe"><img src="https://img.shields.io/badge/Download-Optimizzzer.exe-d7263d?style=for-the-badge&logo=windows&logoColor=white" alt="Download Optimizzzer.exe" height="44"></a>
 
