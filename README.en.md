@@ -114,9 +114,7 @@ MIT license, see [LICENSE](LICENSE). Use at your own risk.
 
 ## Support
 
-Optimizzzer is **free, ad-free and fully open source**. If it helps you, you can buy me a cafecito:
-
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Buy_me_a_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Buy me a cafecito" height="40"></a>
+Optimizzzer is **free, ad-free and fully open source**.
 
 A ⭐ on the repo helps too. Found a bug or have an idea? Open an [issue](https://github.com/kkshiiit/Optimizzzer/issues).
 

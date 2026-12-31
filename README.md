@@ -235,11 +235,9 @@ GitHub ya no ofrece máquinas con Windows 10, así que no se prueba automáticam
 
 ## Apoyar
 
-Optimizzzer es **gratis, sin publicidad y con todo el código a la vista**. Si te sirve, podés invitar un cafecito:
+Optimizzzer es **gratis, sin publicidad y con todo el código a la vista**.
 
-<a href="https://cafecito.app/kkshiiit"><img src="https://img.shields.io/badge/Invitar_un_cafecito-%E2%98%95-ffc93c?style=for-the-badge" alt="Invitar un cafecito" height="40"></a>
-
-También ayuda dejar una ⭐ en el repo y pasarle la app a alguien con la PC lenta. ¿Encontraste un error o tenés una idea? Abrí un [issue](https://github.com/kkshiiit/Optimizzzer/issues).
+Si te sirve, ayuda dejar una ⭐ en el repo y pasarle la app a alguien con la PC lenta. ¿Encontraste un error o tenés una idea? Abrí un [issue](https://github.com/kkshiiit/Optimizzzer/issues).
 
 ## Autor
 
